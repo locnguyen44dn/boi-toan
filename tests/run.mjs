@@ -94,6 +94,18 @@ eq('V02', [L.CHI[v2.menh], v2.cung[v2.menh].canChi, L.CHI[v2.than], v2.cuc, ...[
 const v3 = lapLaSo({ lunarDay: 21, lunarMonth: 4, lunarYear: 1990, hourChi: 5, nam: false });
 eq('V03', [L.CHI[v3.menh], v3.cung[v3.menh].canChi, L.CHI[v3.than], v3.cuc, ...['Tử Vi', 'Thiên Phủ', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'].map(s => pos(v3, s)), v3.cung[0].daiHan, v3.cung[11].daiHan],
   ['Tý', 'Mậu Tý', 'Tuất', 'Hỏa lục cục', 'Dần', 'Dần', 'Sửu', 'Hợi', 'Tuất', 'Dậu', 'Ngọ', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Tý', 6, 16]);
+// S01 giờ giao tiết khí: đối chiếu USNO (phân điểm, UTC) & Đài Thiên văn Hồng Kông (24 tiết, UTC+8) — sai ≤ 2 phút (quy-tac §3)
+{
+  const REF = [[1901,3,21,7,23,0],[1901,9,23,18,9,0],[1950,3,21,4,35,0],[1950,9,23,14,43,0],[1965,3,20,20,5,0],[1965,9,23,6,6,0],[1980,3,20,11,10,0],[1980,9,22,21,9,0],[1990,3,20,21,19,0],[1990,9,23,6,56,0],[2000,3,20,7,35,0],[2000,9,22,17,28,0],[2010,3,20,17,32,0],[2010,9,23,3,9,0],[2019,1,5,23,39,8],[2019,2,19,7,4,8],[2019,4,5,9,51,8],[2019,5,21,15,59,8],[2019,7,7,17,21,8],[2019,8,23,18,2,8],[2019,10,8,22,6,8],[2019,11,22,22,59,8],[2024,1,6,4,49,8],[2024,2,19,12,13,8],[2024,4,4,15,2,8],[2024,5,20,21,0,8],[2024,7,6,22,20,8],[2024,8,22,22,55,8],[2024,10,8,3,0,8],[2024,11,22,3,56,8],[2026,1,5,16,23,8],[2026,2,18,23,52,8],[2026,4,5,2,40,8],[2026,5,21,8,37,8],[2026,7,7,9,57,8],[2026,8,23,10,19,8],[2026,10,8,14,29,8],[2026,11,22,15,23,8],[2028,1,6,3,55,8],[2028,2,19,11,26,8],[2028,4,4,14,3,8],[2028,5,20,20,10,8],[2028,7,6,21,30,8],[2028,8,22,22,1,8],[2028,10,8,2,9,8],[2028,11,22,2,54,8]];
+  const errs = REF.map(([y, m, d, h, mi, tz]) => {
+    const jd = L.jdFromDate(d, m, y) - 0.5 + (h + mi / 60 - tz) / 24;
+    const deg = Math.round(L.sunApparentDeg(jd) / 15) * 15 % 360;
+    return Math.abs(L.findSunLongitude(deg, jd - 5) - jd) * 1440;
+  });
+  eq('S01 giờ giao tiết sai ≤ 2 phút (' + REF.length + ' mốc, max ' + Math.max(...errs).toFixed(1) + '′)', errs.every(e => e <= 2), true);
+  eq('S02 dayInfo giờ giao tiết 2026', [[4, 2], [20, 3], [5, 5], [22, 12]].map(([d, m]) => dayInfo(d, m, 2026).gioGiaoTiet), ['03:02', '21:46', '18:49', '03:50']);
+  eq('S03 ngày thường không có giờ giao tiết', dayInfo(25, 12, 2026).gioGiaoTiet, null);
+}
 // V06 Tuần/Triệt (quy-tac §9.2, ca 19)
 const tt = ls => [ls.tuan, ls.triet].map(x => x.map(z => L.CHI[z]).join('-'));
 eq('V06 Tuần/Triệt Giáp Tý', tt(v1), ['Tuất-Hợi', 'Thân-Dậu']);

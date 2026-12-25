@@ -134,6 +134,7 @@ Kiểm chéo: 2461400 − 2451545 = 9855; 9855 % 60 = 15; Mậu Ngọ (54) + 15 
 - Tiết khí thứ k bắt đầu khi **kinh độ hoàng đạo biểu kiến của Mặt Trời** = 15°·k. "**Tiết**" (12 cái, đổi tháng Bát tự) ở 315°, 345°, 15°, … ; "**Trung khí**" (12 cái, dùng xác định tháng nhuận) ở bội số 30°.
 - Bát tự: **Lập Xuân (315°) đổi năm**; mỗi **Tiết** đổi tháng. Công thức: `chi_tháng = (2 + ⌊((λ − 315 + 360) % 360)/30⌋) % 12`, `can_tháng` theo ngũ hổ độn từ can **năm Lập Xuân**.
 - Độ chính xác: công thức Meeus độ chính xác thấp (đã dùng) sai ±10–15 phút. ⚠️ Người sinh trong ±1 giờ quanh thời điểm giao tiết → UI cảnh báo "sát giờ giao tiết". Khuyên coder dùng bảng thời điểm tiết khí tính sẵn (1900–2100) bằng VSOP87 rút gọn, hoặc Meeus ch.25 + nutation (sai < 1 phút).
+- ✅ **v1.3.0:** đã thay bằng VSOP87 rút gọn + chương động + quang sai + ΔT Espenak–Meeus (`js/engine/sun.js`). Đối chiếu 292 mốc USNO/HKO 1901–2099: sai trung bình 0,3′, tối đa 0,7′ (1901–2028), 1,7′ (2040–2099, do ΔT tương lai). Test S01–S03.
 - Lịch ngày: **tiết khí của ngày D** = tiết có thời điểm bắt đầu ≤ 24:00 ngày D (giờ VN), tức ngày giao tiết thuộc tiết mới.
 
 | λ (°) | Tên | Loại | Ngày (≈) | Tháng chi (Bát tự) | Thời điểm 2026 (giờ VN, ±15′) | Ý nghĩa ngắn |

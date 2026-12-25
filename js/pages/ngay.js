@@ -35,7 +35,7 @@ export function render(main, r) {
     ${heroCard(info)}
     <section class="card"><h2 class="card__title">Ngày ${esc(info.than.ten)} ${info.than.hoangDao ? 'hoàng đạo' : 'hắc đạo'}</h2>
       <p>${esc(THAN_NGHIA[info.than.ten] || '')}</p>
-      <dl class="kv"><dt>Tiết khí</dt><dd>${esc(info.tietKhi)}${info.giaoTiet ? ' (bắt đầu hôm nay)' : ''}</dd>
+      <dl class="kv"><dt>Tiết khí</dt><dd>${esc(info.tietKhi)}${info.giaoTiet ? ` (bắt đầu lúc ${info.gioGiaoTiet} hôm nay)` : ''}</dd>
       <dt>Ngũ hành ngày</dt><dd>${esc(info.canChiNgay)} – ${esc(napAm(info.can, info.chi).ten)}</dd></dl></section>
     <section class="card"><div class="card__head"><h2 class="card__title">Trực & Sao</h2></div><p class="muted small">Trực tính theo tháng tiết khí; can chi tháng theo tháng âm.</p>
       <div class="tags">${tag(info.truc.loai > 0 ? 'tot' : info.truc.loai < 0 ? 'xau' : 'tb', 'Trực ' + info.truc.ten)} ${tag(info.tu.tot ? 'tot' : 'xau', 'Sao ' + info.tu.ten)}</div>

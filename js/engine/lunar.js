@@ -71,18 +71,10 @@ export function sunLongitudeRad(jdn) {
   return L;
 }
 export function sunLongitudeDeg(jdn) { return sunLongitudeRad(jdn) * 180 / PI; }
-// Kinh độ biểu kiến (độ) tại jdUT: + ΔT, hiệu chỉnh quang sai & chương động (Meeus 25.8).
-// Chỉ dùng cho tiết khí / Bát tự — thuật toán âm lịch HNĐ giữ nguyên công thức gốc.
-export function sunApparentDeg(jdUT) {
-  const y = 2000 + (jdUT - 2451545) / 365.25;
-  const t = (y - 2000) / 100;
-  const dT = y > 1950 && y < 2150 ? 62.92 + 32.217 * t + 55.89 * t * t : 32 * ((y - 1820) / 100) ** 2 - 20; // giây
-  const jde = jdUT + dT / 86400;
-  const T = (jde - 2451545) / 36525;
-  const om = (125.04 - 1934.136 * T) * PI / 180;
-  const v = sunLongitudeDeg(jde) - 0.00569 - 0.00478 * Math.sin(om);
-  return ((v % 360) + 360) % 360;
-}
+// Kinh độ biểu kiến chính xác cao (VSOP87 rút gọn) — chỉ dùng cho tiết khí / Bát tự.
+// Thuật toán âm lịch HNĐ ở trên giữ nguyên công thức gốc.
+import { sunApparentDeg, deltaT } from './sun.js';
+export { sunApparentDeg, deltaT };
 
 // Phần (0..11) kinh độ mặt trời lúc 0h giờ địa phương của ngày dayNumber
 function sunSector12(dayNumber, tz) {
@@ -200,22 +192,17 @@ export function tietMonthChiAt(jdUT) {
   return (idx + 2) % 12;
 }
 
-// Tìm thời điểm (JD UT) mặt trời đạt kinh độ deg gần nhất sau mốc jdStart
+// Tìm thời điểm (JD UT) mặt trời đạt kinh độ deg lần đầu sau mốc jdStart (lặp Newton, sai số < 1 giây)
+const NAM_CHI_TUYEN = 365.2422;
 export function findSunLongitude(deg, jdStart) {
-  let lo = jdStart, hi = jdStart + 370;
-  const norm = x => ((x - deg) % 360 + 540) % 360 - 180;
-  // dò từng ngày rồi chia đôi
-  let prev = norm(sunApparentDeg(lo));
-  for (let t = lo + 1; t <= hi; t++) {
-    const cur = norm(sunApparentDeg(t));
-    if (prev < 0 && cur >= 0) { lo = t - 1; hi = t; break; }
-    prev = cur;
+  const diff = t => ((deg - sunApparentDeg(t)) % 360 + 360) % 360; // 0..360, phần còn thiếu phía trước
+  let t = jdStart + diff(jdStart) / 360 * NAM_CHI_TUYEN;
+  for (let i = 0; i < 8; i++) {
+    const d = ((diff(t) + 180) % 360) - 180;                     // −180..180
+    t += d / 360 * NAM_CHI_TUYEN;
+    if (Math.abs(d) < 1e-6) break;
   }
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (norm(sunApparentDeg(mid)) < 0) lo = mid; else hi = mid;
-  }
-  return (lo + hi) / 2;
+  return t;
 }
 
 // Ngày dương (dd,mm,yy) từ JD thực UT → giờ VN

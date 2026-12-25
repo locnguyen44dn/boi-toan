@@ -32,6 +32,6 @@ node tests/qa.mjs http://127.0.0.1:8765/ /tmp/hc-shots 360 740 dark   # chụp m
 - `.claude/agents/` — định nghĩa 2 agent chuyên gia
 
 ## Trường phái đã chọn
-Âm lịch UTC+7 · hoàng đạo theo tháng âm (nhuận như tháng chính) · trực theo tháng tiết khí · Bát tự đổi năm tại Lập xuân, ngày đổi lúc 23h · Tử vi phái phổ biến VN, tháng nhuận như tháng thường · cung phi theo năm âm lịch · Thần số rút gọn từng phần, giữ 11/22/33.
+Âm lịch UTC+7 · hoàng đạo theo tháng âm (nhuận như tháng chính) · trực theo tháng tiết khí (giờ giao tiết theo VSOP87 rút gọn, sai ≤ 1 phút) · Bát tự đổi năm tại Lập xuân, ngày đổi lúc 23h · Tử vi phái phổ biến VN, tháng nhuận như tháng thường · cung phi theo năm âm lịch · Thần số rút gọn từng phần, giữ 11/22/33.
 
 Thông tin mang tính tham khảo – giải trí.

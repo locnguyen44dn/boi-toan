@@ -2,7 +2,7 @@
 import { $, $$, esc, initSheet, openSheet, closeSheet, sheetIsOpen, toast, initial, hanhColorVar } from './ui.js';
 import * as store from './store.js';
 
-export const VERSION = '1.2.0';
+export const VERSION = '1.3.0';
 export const FEATURES = [
   { href: '#/lich', icon: '📅', label: 'Lịch vạn sự' },
   { href: '#/lich?tim=1', icon: '🔍', label: 'Ngày tốt' },

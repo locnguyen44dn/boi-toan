@@ -2,7 +2,14 @@
 import {
   CAN, CHI, TIET_KHI, THU, jdFromDate, jdToDate, solarToLunar, dayCan, dayChi, yearCan, yearChi,
   monthCan, monthChi, hourCan, canChiName, tietKhiOfDay, tietKhiStarts, weekday, GIO_KHOANG, tietMonthChiAt, TZ,
+  findSunLongitude, jdUTToLocal,
 } from './lunar.js';
+
+// Giờ (VN) bắt đầu tiết khí tk trong ngày jd → 'hh:mm'
+function gioGiao(tk, jd) {
+  const t = jdUTToLocal(findSunLongitude(tk * 15, jd - 0.5 - TZ / 24 - 1));
+  return `${String(t.h).padStart(2, '0')}:${String(t.mi).padStart(2, '0')}`;
+}
 
 // 12 thần trực nhật (Ngọc Hạp): true = hoàng đạo
 export const THAN = [
@@ -158,7 +165,7 @@ export function dayInfo(d, m, y) {
     than: { ten: THAN[than][0], hoangDao: THAN[than][1] },
     truc: TRUC[truc], tu: { ten: TU28[tu][0], tot: TU28[tu][1], vat: TU28[tu][2], hanh: TU28[tu][3] },
     ky, gio, gioTot: gio.filter(g => g.tot),
-    tietKhi: TIET_KHI[tk], giaoTiet: tietKhiStarts(jd),
+    tietKhi: TIET_KHI[tk], giaoTiet: tietKhiStarts(jd), gioGiaoTiet: tietKhiStarts(jd) ? gioGiao(tk, jd) : null,
     xung: tuoiXung(c, z), le: leTet(d, m, lu), diem, muc,
   };
 }

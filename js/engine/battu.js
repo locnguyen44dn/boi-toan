@@ -112,7 +112,7 @@ export function lapBatTu({ d, m, y, h = null, mi = 0, nam = true }) {
   };
 }
 
-// Sinh sát giờ giao tiết (±1 giờ; không rõ giờ: ngày sinh có giao tiết) → trụ năm/tháng có thể khác
+// Sinh sát giờ giao tiết (±1 giờ — phòng giờ sinh ghi nhận không chính xác; không rõ giờ: ngày sinh có giao tiết) → trụ năm/tháng có thể khác
 function satTiet(d, m, y, h, mi, t, mi12) {
   const truoc = findSunLongitude((315 + mi12 * 30) % 360, t - 35);
   const sau = findSunLongitude((315 + (mi12 + 1) * 30) % 360, t);

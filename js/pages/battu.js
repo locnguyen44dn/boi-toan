@@ -36,7 +36,7 @@ export function render(main) {
       <h2 class="card__title" style="font-size:var(--fs-20)">Nhật chủ ${b.nhatChu.ten} ${b.nhatChu.hanhTen} · ${b.mucTen}</h2>
       <p class="result__summary">${tag(b.muc === 'trungHoa' ? 'tot' : 'tb', b.mucTen)}
         Hỷ dụng: ${b.hyDung.map(h => hanhByName(h)).join(' ')} · Kỵ: ${b.kyThan.map(h => hanhByName(h)).join(' ')}</p>
-      ${b.satTiet ? `<div class="note">Bạn sinh sát giờ giao tiết khí (khoảng ${String(b.satTiet.luc.h).padStart(2, '0')}:${String(b.satTiet.luc.mi).padStart(2, '0')} ngày ${b.satTiet.luc.d}/${b.satTiet.luc.m}, sai số khoảng ±15 phút). Trụ tháng (và trụ năm nếu là Lập xuân) có thể khác — nên đối chiếu thêm.</div>` : ''}
+      ${b.satTiet ? `<div class="note">Bạn sinh sát giờ giao tiết khí (khoảng ${String(b.satTiet.luc.h).padStart(2, '0')}:${String(b.satTiet.luc.mi).padStart(2, '0')} ngày ${b.satTiet.luc.d}/${b.satTiet.luc.m}, giờ VN, chính xác đến khoảng 1 phút). Nếu giờ sinh ghi nhận chưa thật chắc chắn, trụ tháng (và trụ năm nếu là Lập xuân) có thể khác — nên đối chiếu thêm.</div>` : ''}
       <div class="tru-grid" style="margin-top:12px">${cols}</div>
       <p class="muted small" style="margin-top:8px">Tàng can kèm viết tắt thập thần (vd TQ = Thương Quan). Năm Bát tự tính từ Lập xuân (${b.namBatTu}).${b.gioRo ? '' : ' Chưa có giờ sinh — luận theo 3 trụ.'}</p>
       <section class="card" style="margin-top:16px"><h3 class="card__title">Ngũ hành trong lá số</h3>${bars}
