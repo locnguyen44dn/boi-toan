@@ -1,0 +1,11 @@
+{
+  "name": "huyen-co",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Huyền Cơ — Lịch vạn sự & xem bói (web tĩnh, JS thuần)",
+  "scripts": {
+    "test": "node tests/run.mjs",
+    "start": "python3 -m http.server 8765 --bind 127.0.0.1"
+  }
+}

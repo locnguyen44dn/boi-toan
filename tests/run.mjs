@@ -1,0 +1,128 @@
+// Kiểm thử phần tính toán theo docs/quy-tac.md (ca kiểm thử của chuyên gia Tử vi – Phong thủy).
+// Chạy: node tests/run.mjs
+import * as L from '../js/engine/lunar.js';
+import { dayInfo } from '../js/engine/calendar.js';
+import { lapBatTu, thapThan } from '../js/engine/battu.js';
+import { lapLaSo, viTriTuVi } from '../js/engine/tuvi.js';
+import { cungPhi, cungPhiHop, napAm, BAT_TRACH, QUAI } from '../js/engine/nguhanh.js';
+import { phanTich, soChuDao, boDau } from '../js/engine/thanso.js';
+import { xemHop } from '../js/engine/tinhduyen.js';
+
+let pass = 0, fail = 0;
+const eq = (id, got, exp) => {
+  const g = JSON.stringify(got), e = JSON.stringify(exp);
+  if (g === e) pass++; else { fail++; console.log(`✕ ${id}: được ${g}, kỳ vọng ${e}`); }
+};
+const P = s => s.split('/').map(Number);
+const lu = s => { const [d, m, y] = P(s); const r = L.solarToLunar(d, m, y); return `${r.day}/${r.month}${r.leap ? 'N' : ''}/${r.year}`; };
+
+// P1 — Âm lịch
+const TET = { 2020: '25/1', 2021: '12/2', 2022: '1/2', 2023: '22/1', 2024: '10/2', 2025: '29/1', 2026: '17/2', 2027: '6/2', 2028: '26/1', 2029: '13/2', 2030: '2/2' };
+for (const [y, v] of Object.entries(TET)) eq('Tết ' + y, lu(`${v}/${y}`), `1/1/${y}`);
+[['23/5/2020', '1/4N/2020'], ['21/6/2020', '1/5/2020'], ['22/3/2023', '1/2N/2023'], ['20/4/2023', '1/3/2023'],
+ ['25/7/2025', '1/6N/2025'], ['20/8/2025', '27/6N/2025'], ['23/6/2028', '1/5N/2028'], ['22/12/2033', '1/11N/2033'],
+ ['1/1/2000', '25/11/1999'], ['25/12/2026', '17/11/2026']].forEach(([s, e], i) => eq('L' + (12 + i), lu(s), e));
+eq('L22', L.lunarToSolar(1, 1, 1985), [21, 1, 1985]);
+eq('L23', L.lunarToSolar(1, 1, 2007), [17, 2, 2007]);
+eq('L24', L.lunarToSolar(1, 1, 1968), [29, 1, 1968]);
+eq('L25', L.lunarToSolar(1, 7, 1987, true), [24, 8, 1987]);
+eq('L26', [2017, 2020, 2023, 2025, 2028, 2026].map(y => L.leapMonthOf(y)), [6, 4, 2, 6, 5, 0]);
+eq('L27', L.lunarToSolar(1, 6, 2026, true), null);
+
+// P2 — Can chi
+const cc = s => { const [d, m, y] = P(s); return dayInfo(d, m, y); };
+eq('C01', [L.jdFromDate(1, 1, 2000), cc('1/1/2000').canChiNgay], [2451545, 'Mậu Ngọ']);
+const c02 = cc('25/12/2026'); eq('C02', [c02.jd, c02.canChiNgay, c02.canChiThang, c02.canChiNam], [2461400, 'Quý Dậu', 'Canh Tý', 'Bính Ngọ']);
+const c03 = cc('1/1/2024'); eq('C03', [c03.canChiNgay, c03.canChiThang, c03.canChiNam], ['Giáp Tý', 'Giáp Tý', 'Quý Mão']);
+const c04 = cc('17/2/2026'); eq('C04', [c04.canChiNgay, c04.canChiThang, c04.canChiNam], ['Nhâm Tuất', 'Canh Dần', 'Bính Ngọ']);
+const c05 = cc('9/2/2026'); eq('C05', [c05.canChiNgay, c05.canChiThang, c05.canChiNam], ['Giáp Dần', 'Kỷ Sửu', 'Ất Tỵ']);
+eq('C06', cc('15/5/1990').canChiNgay, 'Canh Thìn');
+eq('C07', [1984, 2026, 1990].map(y => L.canChiName(L.yearCan(y), L.yearChi(y))), ['Giáp Tý', 'Bính Ngọ', 'Canh Ngọ']);
+eq('C08', L.canChiName(L.hourCan(6, L.hourToChi(10)), L.hourToChi(10)), 'Tân Tỵ');
+eq('C09', L.canChiName(L.hourCan(4, L.hourToChi(12)), L.hourToChi(12)), 'Mậu Ngọ');
+
+// P4 — Hoàng đạo
+[['1/1/2000', 'Tư Mệnh', 'Tý,Sửu,Mão,Ngọ,Thân,Dậu'], ['1/1/2024', 'Kim Quỹ', 'Tý,Sửu,Mão,Ngọ,Thân,Dậu'],
+ ['25/12/2026', 'Minh Đường', 'Tý,Dần,Mão,Ngọ,Mùi,Dậu'], ['17/2/2026', 'Tư Mệnh', 'Dần,Thìn,Tỵ,Thân,Dậu,Hợi'],
+ ['7/2/2026', 'Thiên Hình', 'Tý,Sửu,Mão,Ngọ,Thân,Dậu'], ['9/2/2026', 'Kim Quỹ', 'Tý,Sửu,Thìn,Tỵ,Mùi,Tuất'],
+ ['3/3/2026', 'Thanh Long', 'Tý,Sửu,Mão,Ngọ,Thân,Dậu'], ['16/4/2026', 'Bạch Hổ', 'Tý,Sửu,Thìn,Tỵ,Mùi,Tuất'],
+ ['23/5/2020', 'Thiên Lao', 'Tý,Sửu,Thìn,Tỵ,Mùi,Tuất'], ['24/2/2026', 'Kim Đường', 'Sửu,Thìn,Ngọ,Mùi,Tuất,Hợi'],
+].forEach(([s, than, gio], i) => { const x = cc(s); eq('H' + (i + 1), [x.than.ten, x.gioTot.map(g => g.ten).join(',')], [than, gio]); });
+
+// P5 — Trực, 28 tú, ngày kỵ
+[['1/1/2000', 'Phá', 'Vị', []], ['1/1/2024', 'Kiến', 'Tất', []], ['25/12/2026', 'Thu', 'Lâu', []],
+ ['7/2/2026', 'Khai', 'Đê', []], ['9/2/2026', 'Kiến', 'Tâm', ['Tam Nương']], ['13/2/2026', 'Định', 'Ngưu', []],
+ ['17/2/2026', 'Thành', 'Thất', ['Thọ Tử']], ['6/12/2026', 'Bình', 'Tinh', []], ['7/12/2026', 'Bình', 'Trương', []],
+ ['29/1/2025', 'Thu', 'Sâm', ['Thọ Tử']], ['19/2/2026', 'Khai', 'Khuê', ['Tam Nương', 'Sát Chủ']],
+ ['21/2/2026', 'Kiến', 'Vị', ['Nguyệt Kỵ']], ['24/2/2026', 'Bình', 'Chủy', ['Sát Chủ Âm']],
+ ['1/3/2026', 'Thành', 'Tinh', ['Tam Nương', 'Dương Công Kỵ Nhật', 'Thọ Tử']], ['3/3/2026', 'Khai', 'Dực', ['Sát Chủ']],
+].forEach(([s, truc, tu, ky], i) => { const x = cc(s); eq('T' + pad2(i + 1), [x.truc.ten, x.tu.ten, x.ky.map(k => k.ten)], [truc, tu, ky]); });
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+// P8 — Bát tự
+const bt = (d, m, y, h, mi, nam = true) => lapBatTu({ d, m, y, h, mi, nam }).pillars.map(p => p.ten).join(' · ');
+eq('B01', bt(15, 5, 1990, 10, 30), 'Canh Ngọ · Tân Tỵ · Canh Thìn · Tân Tỵ');
+eq('B02', bt(3, 2, 1995, 14, 0, false), 'Giáp Tuất · Đinh Sửu · Ất Sửu · Quý Mùi');
+eq('B03', bt(4, 2, 1995, 20, 0), 'Ất Hợi · Mậu Dần · Bính Dần · Mậu Tuất');
+eq('B04', bt(1, 1, 2000, 23, 30), 'Kỷ Mão · Bính Tý · Kỷ Mùi · Giáp Tý');
+eq('B05', bt(1, 1, 2000, 12, 0), 'Kỷ Mão · Bính Tý · Mậu Ngọ · Mậu Ngọ');
+eq('B06', bt(25, 12, 2026, 9, 0), 'Bính Ngọ · Canh Tý · Quý Dậu · Đinh Tỵ');
+eq('B07', bt(10, 2, 2024, 0, 30), 'Giáp Thìn · Bính Dần · Giáp Thìn · Giáp Tý');
+eq('B08', [thapThan(6, 2), thapThan(6, 3), thapThan(1, 9)], ['Thất Sát', 'Chính Quan', 'Thiên Ấn']);
+
+// P9 — Tử vi
+const pos = (ls, sao) => L.CHI[ls.cung.findIndex(c => c.chinh.some(s => s.ten === sao) || c.phu.includes(sao))];
+const v1 = lapLaSo({ lunarDay: 13, lunarMonth: 2, lunarYear: 1984, hourChi: 4, nam: true });
+eq('V01 Mệnh/Thân/Cục', [L.CHI[v1.menh], v1.cung[v1.menh].canChi, L.CHI[v1.than], v1.thanCu, v1.cuc], ['Hợi', 'Ất Hợi', 'Mùi', 'Tài Bạch', 'Hỏa lục cục']);
+eq('V01 chính tinh', ['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'].map(s => pos(v1, s)),
+  ['Hợi', 'Tuất', 'Thân', 'Mùi', 'Ngọ', 'Mão', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Dậu', 'Tuất', 'Hợi', 'Mão']);
+eq('V01 phụ tinh', ['Lộc Tồn', 'Kình Dương', 'Đà La', 'Văn Xương', 'Văn Khúc', 'Tả Phù', 'Hữu Bật', 'Thiên Khôi', 'Thiên Việt', 'Địa Kiếp', 'Địa Không', 'Hỏa Tinh', 'Linh Tinh'].map(s => pos(v1, s)),
+  ['Dần', 'Mão', 'Sửu', 'Ngọ', 'Thân', 'Tỵ', 'Dậu', 'Sửu', 'Mùi', 'Mão', 'Mùi', 'Ngọ', 'Ngọ']);
+const hoa = ls => Object.fromEntries(ls.cung.flatMap(c => c.hoa.map(h => [h.ten, h.sao])));
+eq('V01 tứ hóa', hoa(v1), { 'Hóa Lộc': 'Liêm Trinh', 'Hóa Quyền': 'Phá Quân', 'Hóa Khoa': 'Vũ Khúc', 'Hóa Kỵ': 'Thái Dương' });
+eq('V01 tràng sinh + đại hạn', [L.CHI[v1.cung.findIndex(c => c.trangSinh === 'Tràng Sinh')], v1.cung[v1.menh].daiHan], ['Dần', 6]);
+const v2 = lapLaSo({ lunarDay: 7, lunarMonth: 10, lunarYear: 1993, hourChi: 1, nam: true });
+eq('V02', [L.CHI[v2.menh], v2.cung[v2.menh].canChi, L.CHI[v2.than], v2.cuc, ...['Tử Vi', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thiên Phủ', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'].map(s => pos(v2, s)),
+  L.CHI[v2.cung.findIndex(c => c.trangSinh === 'Tràng Sinh')], v2.cung[10].daiHan, v2.cung[9].daiHan],
+  ['Tuất', 'Nhâm Tuất', 'Tý', 'Thủy nhị cục', 'Thìn', 'Mão', 'Sửu', 'Tý', 'Hợi', 'Thân', 'Tý', 'Sửu', 'Dần', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Tuất', 'Thân', 2, 12]);
+const v3 = lapLaSo({ lunarDay: 21, lunarMonth: 4, lunarYear: 1990, hourChi: 5, nam: false });
+eq('V03', [L.CHI[v3.menh], v3.cung[v3.menh].canChi, L.CHI[v3.than], v3.cuc, ...['Tử Vi', 'Thiên Phủ', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'].map(s => pos(v3, s)), v3.cung[0].daiHan, v3.cung[11].daiHan],
+  ['Tý', 'Mậu Tý', 'Tuất', 'Hỏa lục cục', 'Dần', 'Dần', 'Sửu', 'Hợi', 'Tuất', 'Dậu', 'Ngọ', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Tý', 6, 16]);
+// V05 bất biến
+let okV5 = true;
+for (let m = 1; m <= 12; m++) for (let h = 0; h < 12; h++) {
+  const ls = lapLaSo({ lunarDay: 10, lunarMonth: m, lunarYear: 2000, hourChi: h, nam: true });
+  if (!['Mệnh', 'Phúc Đức', 'Quan Lộc', 'Thiên Di', 'Tài Bạch', 'Phu Thê'].includes(ls.cung[ls.than].ten)) okV5 = false;
+}
+for (const c of [2, 3, 4, 5, 6]) for (let d = 1; d <= 30; d++) { const tv = viTriTuVi(c, d); if (tv < 0 || tv > 11) okV5 = false; }
+eq('V05', okV5, true);
+
+// P10 — Bát trạch & nạp âm
+const cp = (y, nam) => cungPhi(y, nam).ten;
+eq('F01', [cp(1990, true), cp(1990, false), cungPhi(1990, true).nhom, cungPhi(1990, false).nhom], ['Khảm', 'Cấn', 'Đông tứ mệnh', 'Tây tứ mệnh']);
+eq('F02', [cp(1995, true), cp(1995, false)], ['Khôn', 'Khảm']);
+eq('F03', [cp(2000, true), cp(2000, false)], ['Ly', 'Càn']);
+eq('F04', [cp(1984, true), cp(1984, false)], ['Đoài', 'Cấn']);
+eq('F05', [cp(1986, false), cp(1986, true)], ['Khảm', 'Khôn']);
+eq('F06', [cp(2024, false), cp(2024, true)], ['Chấn', 'Chấn']);
+eq('F07', BAT_TRACH[1], ['Đông Nam', 'Đông', 'Nam', 'Bắc', 'Tây', 'Đông Bắc', 'Tây Bắc', 'Tây Nam']);
+eq('F08', BAT_TRACH[6], ['Tây', 'Đông Bắc', 'Tây Nam', 'Tây Bắc', 'Đông Nam', 'Đông', 'Bắc', 'Nam']);
+eq('F09', [cungPhiHop(1, 9).ten, cungPhiHop(7, 8).ten, cungPhiHop(1, 7).ten], ['Diên Niên', 'Diên Niên', 'Họa Hại']);
+eq('F10', [[0, 0], [4, 6], [9, 9], [2, 6], [6, 6], [8, 10]].map(([c, z]) => napAm(c, z).ten), ['Hải Trung Kim', 'Thiên Thượng Hỏa', 'Kiếm Phong Kim', 'Thiên Hà Thủy', 'Lộ Bàng Thổ', 'Đại Hải Thủy']);
+// bảng bát trạch: mỗi quái có đủ 8 hướng khác nhau; Phục Vị = hướng của chính quái
+eq('F11', Object.entries(BAT_TRACH).every(([k, a]) => new Set(a).size === 8 && a[3] === QUAI[k].huong), true);
+
+eq('F12', [xemHop({ nam: true, year: 1990 }, { nam: false, year: 1992 }).tong, xemHop({ nam: true, year: 1984 }, { nam: false, year: 1990 }).tong], [7, 6]);
+eq('B01 mức', lapBatTu({ d: 15, m: 5, y: 1990, h: 10, mi: 30, nam: true }).muc, 'trungHoa');
+
+// P12 — Thần số học
+const ns = (ten, d, m, y) => { const a = phanTich({ ten, d, m, y, namNay: 2026 }); return [a.chuDao, a.suMenh, a.linhHon, a.nhanCach, a.ngaySinh, a.namCaNhan]; };
+eq('N01', ns('Nguyễn Văn An', 15, 5, 1990), [3, 3, 8, 4, 6, 3]);
+eq('N02', ns('Trần Thị Thúy Hằng', 29, 11, 1984), [8, 5, 3, 11, 11, 5]);
+eq('N03', ns('Lê Minh Đức', 4, 7, 2002), [6, 8, 8, 9, 4, 3]);
+eq('N04', ns('Phạm Ngọc Yến', 9, 9, 1999), [1, 4, 1, 3, 9, 1]);
+eq('N05', [soChuDao(7, 7, 1981).so, soChuDao(25, 11, 1982).so, soChuDao(5, 11, 1986).so], [6, 2, 22]);
+eq('N06', boDau('Đặng Thùy Dương').toUpperCase().replace(/[^A-Z]/g, ''), 'DANGTHUYDUONG');
+
+console.log(`\n${pass} đạt, ${fail} lỗi`);
+process.exit(fail ? 1 : 0);

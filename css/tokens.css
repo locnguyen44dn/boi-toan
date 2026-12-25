@@ -1,0 +1,110 @@
+:root{
+  color-scheme: dark;
+  /* Nền & bề mặt — đêm tím chàm */
+  --bg:        #0e0a24;
+  --bg-2:      #161038;           /* app bar, bottom nav */
+  --surface:   #1d1745;           /* thẻ */
+  --surface-2: #282057;           /* thẻ lồng, ô lịch hover, input */
+  --border:    #3a3170;
+  --overlay:   rgb(6 4 18 / .64); /* nền mờ sau sheet */
+
+  /* Chữ */
+  --text:   #f4efe4;              /* 14.5:1 trên surface */
+  --text-2: #cfc8e3;              /* phụ, 10.3:1 */
+  --text-3: #a59dc2;              /* chú thích, ngày âm, 6.5:1 */
+
+  /* Thương hiệu */
+  --gold:        #e8c473;         /* vàng kim — nhấn, viền hôm nay, số lớn */
+  --gold-strong: #f5d991;
+  --on-gold:     #1a1300;         /* chữ trên nút vàng (11:1) */
+  --son:         #ff7a66;         /* đỏ son — chữ nhấn, ngày lễ, Chủ nhật */
+  --son-bg:      #c2412d;         /* nền nút/huy hiệu đỏ, chữ trắng 5.1:1 */
+  --focus:       #f5d991;
+
+  /* Trạng thái thống nhất toàn app */
+  --tot: #5ad48a;  --tot-bg: color-mix(in srgb, var(--tot) 16%, var(--surface));
+  --tb:  #f0c75a;  --tb-bg:  color-mix(in srgb, var(--tb)  16%, var(--surface));
+  --xau: #ff8078;  --xau-bg: color-mix(in srgb, var(--xau) 16%, var(--surface));
+
+  /* Ngũ hành */
+  --kim:  #dfe3ea;  /* trắng bạc */
+  --moc:  #5cc97f;  /* xanh lục */
+  --thuy: #6aaeff;  /* xanh lam (nền tối không dùng đen) */
+  --hoa:  #ff7c5c;  /* đỏ */
+  --tho:  #dcab5e;  /* vàng nâu */
+
+  /* Chữ */
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+  --font-head: "Noto Serif", Georgia, "Times New Roman", serif;
+  --fs-12: .75rem;   --fs-14: .875rem; --fs-16: 1rem;    --fs-18: 1.125rem;
+  --fs-20: 1.25rem;  --fs-24: 1.5rem;  --fs-30: 1.875rem; --fs-40: 2.5rem;
+  --fs-display: clamp(3.5rem, 18vw, 5rem);   /* số ngày dương lớn ở Trang chủ */
+  --lh-tight: 1.25;  --lh: 1.6;
+  --fw-regular: 400; --fw-medium: 500; --fw-bold: 700;
+
+  /* Khoảng cách (thang 4px) */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-7: 48px; --s-8: 64px;
+  --gutter: var(--s-4);            /* lề trái/phải màn hình mobile */
+
+  /* Bo góc */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* Bóng */
+  --sh-1: 0 1px 2px rgb(0 0 0 / .35);
+  --sh-2: 0 6px 20px rgb(0 0 0 / .35);
+  --sh-3: 0 16px 48px rgb(0 0 0 / .5);
+  --glow-gold: 0 0 0 1px rgb(232 196 115 / .35), 0 0 24px rgb(232 196 115 / .18);
+
+  /* Kích thước cố định */
+  --tap: 44px;
+  --appbar-h: 56px;
+  --nav-h: 64px;                   /* bottom nav, cộng thêm safe-area */
+  --content-max: 720px;            /* trang đọc kết quả */
+  --wide-max: 1080px;              /* lịch, lá số trên desktop */
+
+  /* Chuyển động */
+  --dur-1: 120ms; --dur-2: 220ms; --dur-3: 320ms;
+  --ease: cubic-bezier(.2,.8,.2,1);
+
+  /* Lớp */
+  --z-nav: 20; --z-appbar: 30; --z-sheet: 50; --z-toast: 60;
+}
+
+[data-theme=light]{
+  color-scheme: light;
+  --bg:        #f8f4ea;   /* giấy dó */
+  --bg-2:      #fffdf8;
+  --surface:   #ffffff;
+  --surface-2: #f1ebdc;
+  --border:    #ddd3bd;
+  --overlay:   rgb(30 24 56 / .45);
+
+  --text:   #1e1838;
+  --text-2: #433c60;
+  --text-3: #5e5679;      /* 5.7:1 trên surface-2 */
+
+  --gold:        #835e0c; /* dùng làm CHỮ/viền; 5.9:1 */
+  --gold-strong: #6b4c07;
+  --on-gold:     #ffffff; /* nút primary nền --gold, chữ trắng 5.9:1 */
+  --son:         #b3321e;
+  --son-bg:      #b3321e;
+  --focus:       #6b4c07;
+
+  --tot: #18723a;
+  --tb:  #875900;
+  --xau: #b42318;
+  --tot-bg: color-mix(in srgb, var(--tot) 12%, var(--surface));
+  --tb-bg:  color-mix(in srgb, var(--tb)  12%, var(--surface));
+  --xau-bg: color-mix(in srgb, var(--xau) 12%, var(--surface));
+
+  --kim:  #58626f;
+  --moc:  #28713f;
+  --thuy: #1f5fbf;
+  --hoa:  #b53a1a;
+  --tho:  #7f5a1c;
+
+  --sh-1: 0 1px 2px rgb(60 40 10 / .08);
+  --sh-2: 0 6px 20px rgb(60 40 10 / .10);
+  --sh-3: 0 16px 48px rgb(60 40 10 / .18);
+  --glow-gold: 0 0 0 1px rgb(131 94 12 / .30);
+}

@@ -1,0 +1,101 @@
+import { $, $$, esc, tag, disclaimer, details, pform, openSheet, setSheet, focusResult, lunarText, gioText } from '../ui.js';
+import * as store from '../store.js';
+import { CHI, solarToLunar, jdFromDate, jdToDate, hourToChi } from '../engine/lunar.js';
+import { lapLaSo, MH_TEN } from '../engine/tuvi.js';
+import { quanHe, HANH } from '../engine/nguhanh.js';
+import { CUNG_NGHIA, SAO, PHU_TINH, HOA_NGHIA, MH_NGHIA } from '../data/tuvi.js';
+
+// vị trí lưới 4×4: [hàng, cột] theo địa chi
+const POS = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 9: [2, 4], 10: [3, 4], 11: [4, 4], 0: [4, 3], 1: [4, 2], 2: [4, 1], 3: [3, 1], 4: [2, 1] };
+const md = n => ((n % 12) + 12) % 12;
+const mhMuc = mh => (mh === 'M' || mh === 'V' || mh === 'Đ') ? 'tot' : mh === 'H' ? 'xau' : 'tb';
+
+export function render(main) {
+  main.innerHTML = `<div class="page page--wide"><h1 class="page__title">Lá số Tử vi</h1><div id="pf"></div><div id="res" aria-live="polite"></div></div>`;
+  let view = store.pref.get('hc.tvview') || 'luoi';
+  pform($('#pf', main), {
+    need: { ten: true, gio: true, gioiTinh: true },
+    onResult: (p, ev) => { show(p); if (ev?.submitted) focusResult($('#res', main)); },
+  });
+  function show(p) {
+    const res = $('#res', main);
+    if (!p) { res.innerHTML = ''; return; }
+    if (p.h == null) {
+      res.innerHTML = `<div class="note">Lá số Tử vi cần giờ sinh. Bạn hãy bấm “Sửa” và chọn canh giờ gần đúng nhất (hỏi người thân hoặc xem giấy khai sinh).</div>`;
+      return;
+    }
+    // sinh từ 23h: tính sang ngày âm hôm sau
+    let lu = p.lunar;
+    if (p.h >= 23) { const [d, m, y] = jdToDate(jdFromDate(p.d, p.m, p.y) + 1); const l = solarToLunar(d, m, y); lu = l; }
+    const ls = lapLaSo({ lunarDay: lu.day, lunarMonth: lu.month, lunarYear: lu.year, hourChi: hourToChi(p.h), nam: p.nam, ten: p.ten });
+    const cells = ls.cung.map(c => {
+      const [r, col] = POS[c.chi];
+      const chinh = c.chinh.length ? c.chinh.slice(0, 2).map(s => `<div class="laso__chinh hanh--${hk(SAO[s.ten][2])}" style="color:var(--${hk(SAO[s.ten][2])})">${s.ten}<span class="mh"> ${s.mh}</span></div>`).join('') + (c.chinh.length > 2 ? `<div class="laso__chinh">+${c.chinh.length - 2}</div>` : '')
+        : `<div class="laso__chinh muted" style="font-weight:500">Vô chính diệu</div>`;
+      const hoa = c.hoa.map(h => h.ten.replace('Hóa ', '')).join(' · ');
+      return `<button type="button" class="laso__cung${c.chi === ls.menh ? ' is-menh' : ''}" data-chi="${c.chi}" style="grid-row:${r};grid-column:${col}"
+          aria-label="Cung ${c.ten} tại ${c.chiTen}${c.than ? ', Thân cư' : ''}: ${c.chinh.map(s => s.ten).join(', ') || 'vô chính diệu'}">
+        <span class="laso__ten">${c.ten}${c.chi === ls.menh ? ' ★' : ''}${c.than ? ' (Thân)' : ''}</span>
+        <span class="laso__chi"><span>${c.canChi}</span><span>${c.daiHan}</span></span>
+        ${chinh}${hoa ? `<div class="laso__hoa">Hóa ${hoa}</div>` : ''}
+        <div class="laso__phu">${c.phu.join(', ')}</div></button>`;
+    }).join('');
+    const center = `<div class="laso__center" style="grid-row:2/4;grid-column:2/4"><b>${esc(p.ten || 'Đương số')}</b>
+      <span>${ls.amDuong} · Năm ${ls.namCanChi}</span>
+      <span>${lunarText(lu)} âm · ${CHI[ls.hourChi]}</span>
+      <span>Bản mệnh: ${ls.banMenh.ten}</span><span>${ls.cuc}</span><span>Thân cư ${ls.thanCu}</span></div>`;
+    const menh = ls.cung[ls.menh];
+    const qhCuc = quanHe(['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'].indexOf(ls.cucHanh), ls.banMenh.hanh);
+    const cucMenh = { sinh: ['tot', 'Cục sinh Mệnh — được hỗ trợ, thuận lợi'], duocSinh: ['tb', 'Mệnh sinh Cục — phải tự nỗ lực nhiều'], binh: ['tot', 'Cục và Mệnh đồng hành — hài hoà'], khac: ['xau', 'Cục khắc Mệnh — nhiều thử thách để rèn luyện'], biKhac: ['tb', 'Mệnh khắc Cục — vất vả nhưng làm chủ được'] }[qhCuc];
+    const byName = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ'].map(n => ls.cung.find(c => c.ten === n));
+    res.innerHTML = `<div class="row row--between" style="margin:8px 0 12px">
+        <h2 style="font-size:var(--fs-20)">Lá số của ${esc(p.ten || 'bạn')}</h2>
+        <div class="seg" role="radiogroup" aria-label="Kiểu hiển thị">
+          <label class="seg__opt"><input type="radio" name="tvv" value="luoi"${view === 'luoi' ? ' checked' : ''}><span>Lưới</span></label>
+          <label class="seg__opt"><input type="radio" name="tvv" value="ds"${view === 'ds' ? ' checked' : ''}><span>Danh sách</span></label></div></div>
+      <div id="lasoWrap">${view === 'luoi' ? `<div class="laso" role="group" aria-label="Lá số 12 cung">${cells}${center}</div><p class="muted small" style="margin-top:8px">Chạm vào một cung để xem chi tiết. Số góc phải là tuổi bắt đầu đại hạn 10 năm.</p>` : byName.map(c => cungCard(c, ls)).join('')}</div>
+      <section class="section"><h2 class="section__title">Tổng quan</h2>
+      <div class="card"><div class="card__head"><div><div class="eyebrow">Cung Mệnh tại ${menh.chiTen}</div>
+        <h3 class="card__title">${menh.chinh.length ? menh.chinh.map(s => s.ten).join(' – ') : 'Vô chính diệu'}</h3></div></div>
+        <p>${menh.chinh.length ? menh.chinh.map(s => esc(SAO[s.ten][1])).join(' ') : `Cung Mệnh không có chính tinh, mượn sao cung Thiên Di (${menh.muon.join(', ') || 'cũng vô chính diệu'}). Người linh hoạt, dễ thích nghi, chịu ảnh hưởng môi trường xung quanh.`}</p>
+        <p class="small">${tag(cucMenh[0], cucMenh[1])}</p>
+        <p class="small muted">Bản mệnh ${esc(ls.banMenh.ten)} (${esc(ls.banMenh.nghia)}), ${esc(ls.cuc)}, Thân cư ${esc(ls.thanCu)} — từ trung niên, lĩnh vực ${esc(CUNG_NGHIA[ls.thanCu].toLowerCase())} càng quan trọng.</p></div></section>
+      <section class="section"><h2 class="section__title">Luận giải 12 cung</h2>${byName.map(c => details(`${c.ten} (${c.chiTen}) — ${c.chinh.map(s => s.ten).join(', ') || 'vô chính diệu'}`, luanCung(c, ls))).join('')}</section>
+      ${disclaimer('Lá số an theo trường phái Tử vi phổ biến tại Việt Nam, tháng nhuận tính như tháng thường.')}`;
+    $$('input[name=tvv]', res).forEach(x => x.onchange = () => { view = x.value; store.pref.set('hc.tvview', view); show(p); });
+    $$('.laso__cung', res).forEach(b => b.onclick = () => openCung(+b.dataset.chi, ls, res));
+  }
+  return 'Tử vi';
+}
+const hk = h => ({ 'Mộc': 'moc', 'Hỏa': 'hoa', 'Thổ': 'tho', 'Kim': 'kim', 'Thủy': 'thuy' })[h];
+
+function luanCung(c, ls) {
+  const parts = [`<p><b>${esc(c.ten)}</b>: ${esc(CUNG_NGHIA[c.ten])}</p>`];
+  if (c.chinh.length) c.chinh.forEach(s => parts.push(`<p>⭐ <b>${s.ten}</b> (${MH_TEN[s.mh]}) — ${esc(SAO[s.ten][0])}. Sao ${esc(MH_NGHIA[s.mh])}.</p>`));
+  else parts.push(`<p>Cung vô chính diệu, mượn sao xung chiếu: ${esc(c.muon.join(', ') || '—')}. Ảnh hưởng của lĩnh vực này phụ thuộc nhiều vào hoàn cảnh.</p>`);
+  const tot = c.phu.filter(s => PHU_TINH[s]?.[0] === 'tot'), xau = c.phu.filter(s => PHU_TINH[s]?.[0] === 'xau');
+  if (tot.length) parts.push(`<p>${tag('tot', 'Cát tinh')} ${tot.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
+  if (xau.length) parts.push(`<p>${tag('xau', 'Sát tinh')} ${xau.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
+  c.hoa.forEach(h => parts.push(`<p>${tag(HOA_NGHIA[h.ten][0], h.ten)} ${h.sao} — ${HOA_NGHIA[h.ten][1]}.</p>`));
+  parts.push(`<p class="small muted">Vòng Tràng sinh: ${c.trangSinh} · Đại hạn từ ${c.daiHan} tuổi.</p>`);
+  return parts.join('');
+}
+function cungCard(c, ls) {
+  return `<div class="result-card"><div class="eyebrow">${c.ten}${c.chi === ls.menh ? ' ★' : ''}${c.than ? ' (Thân)' : ''} · ${c.canChi} · đại hạn ${c.daiHan}</div>
+    <h3 class="card__title">${c.chinh.map(s => `${s.ten} <span class="mh-tag mh-${s.mh}">${MH_TEN[s.mh]}</span>`).join(', ') || 'Vô chính diệu'}</h3>${luanCung(c, ls)}</div>`;
+}
+function openCung(chi, ls, res) {
+  openSheet('', '', { onClose: () => $$('.laso__cung', res).forEach(b => b.classList.remove('is-active', 'is-tam-hop')) });
+  showCung(chi, ls, res);
+}
+function showCung(chi, ls, res) {
+  const c = ls.cung[chi];
+  const tam = [chi, md(chi + 4), md(chi + 8), md(chi + 6)];
+  $$('.laso__cung', res).forEach(b => { const z = +b.dataset.chi; b.classList.toggle('is-active', z === chi); b.classList.toggle('is-tam-hop', z !== chi && tam.includes(z)); });
+  setSheet(`Cung ${c.ten} — ${c.chiTen}`, `<p class="muted">${c.canChi} · ${c.chinh.length} chính tinh · đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi</p>
+    <div class="tags" style="margin:8px 0">${c.chinh.map(s => tag(mhMuc(s.mh), `${s.ten} · ${MH_TEN[s.mh]}`)).join('')}</div>${luanCung(c, ls)}
+    ${c.phu.length ? `<p class="small"><b>Phụ tinh:</b> ${c.phu.join(', ')}</p>` : ''}
+    <p class="small muted">Tam phương tứ chính: ${tam.slice(1).map(z => ls.cung[z].ten).join(', ')} (đã đánh dấu trên lá số).</p>
+    <div class="row row--between" style="margin-top:12px"><button class="btn btn--ghost" data-nb="-1">‹ ${ls.cung[md(chi - 1)].ten}</button><button class="btn btn--ghost" data-nb="1">${ls.cung[md(chi + 1)].ten} ›</button></div>`);
+  $$('#sheetBody [data-nb]').forEach(x => x.onclick = () => showCung(md(chi + +x.dataset.nb), ls, res));
+}
