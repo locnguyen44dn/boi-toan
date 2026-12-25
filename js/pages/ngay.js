@@ -2,7 +2,7 @@ import { esc, tag, tagPlain, disclaimer, details, isoDate, meter } from '../ui.j
 import * as store from '../store.js';
 import { dayInfo, addDays, heroCard, THU_DAY, tuoiHop, hopChi, splitViec } from './common.js';
 import { CHI, hourToChi, lunarToSolar } from '../engine/lunar.js';
-import { TU28 } from '../engine/calendar.js';
+import { napAm } from '../engine/nguhanh.js';
 import { TRUC_NGHIA, TU_NGHIA, THAN_NGHIA } from '../data/lich.js';
 
 export function render(main, r) {
@@ -18,7 +18,7 @@ export function render(main, r) {
   const prev = addDays(d, mo, y, -1), next = addDays(d, mo, y, 1);
   const now = new Date();
   const isToday = now.getDate() === d && now.getMonth() + 1 === mo && now.getFullYear() === y;
-  const nowChi = hourToChi(now.getHours());
+  const nowChi = hourToChi((now.getUTCHours() + 7) % 24); // giờ Việt Nam
   const hours = info.gio.map(g => `<div class="hours-grid__cell ${g.tot ? 'is-tot' : 'is-xau'}${isToday && g.chi === nowChi ? ' is-now' : ''}">
       <b>${g.ten}</b><small>${g.khoang}</small><small>${g.than}</small><span class="sr-only">${g.tot ? 'hoàng đạo, tốt' : 'hắc đạo'}</span></div>`).join('');
   const kyHtml = info.ky.length ? `<div class="tags">${info.ky.map(k => tag('xau', k.ten)).join('')}</div>${info.ky.map(k => `<p class="small" style="margin-top:8px"><b>${esc(k.ten)}:</b> ${esc(k.mota)}</p>`).join('')}`
@@ -36,8 +36,8 @@ export function render(main, r) {
     <section class="card"><h2 class="card__title">Ngày ${esc(info.than.ten)} ${info.than.hoangDao ? 'hoàng đạo' : 'hắc đạo'}</h2>
       <p>${esc(THAN_NGHIA[info.than.ten] || '')}</p>
       <dl class="kv"><dt>Tiết khí</dt><dd>${esc(info.tietKhi)}${info.giaoTiet ? ' (bắt đầu hôm nay)' : ''}</dd>
-      <dt>Ngũ hành ngày</dt><dd>${esc(info.canChiNgay)}</dd></dl></section>
-    <section class="card"><div class="card__head"><h2 class="card__title">Trực & Sao</h2></div>
+      <dt>Ngũ hành ngày</dt><dd>${esc(info.canChiNgay)} – ${esc(napAm(info.can, info.chi).ten)}</dd></dl></section>
+    <section class="card"><div class="card__head"><h2 class="card__title">Trực & Sao</h2></div><p class="muted small">Trực tính theo tháng tiết khí; can chi tháng theo tháng âm.</p>
       <div class="tags">${tag(info.truc.loai > 0 ? 'tot' : info.truc.loai < 0 ? 'xau' : 'tb', 'Trực ' + info.truc.ten)} ${tag(info.tu.tot ? 'tot' : 'xau', 'Sao ' + info.tu.ten)}</div>
       ${details('Ý nghĩa trực ' + info.truc.ten, `<p>${esc(TRUC_NGHIA[info.truc.ten] || '')}</p>`)}
       ${details('Ý nghĩa sao ' + info.tu.ten, `<p>Sao ${esc(info.tu.ten)} (${esc(info.tu.vat)}, ${esc(info.tu.hanh)}) — ${info.tu.tot ? 'cát tú' : 'hung tú'}. ${esc(TU_NGHIA[info.tu.ten] || '')}</p>`)}

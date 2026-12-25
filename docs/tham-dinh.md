@@ -77,7 +77,7 @@ Toàn bộ phần **tính toán** (vị trí sao, miếu hãm, đại hạn, đ�
 | `quaiSo` | Công thức §10.1 | | ✅ | Đã có test F01–F06 |
 | `mauHop` | Tương sinh = hành sinh mình; kỵ = hành khắc mình | Đúng | ✅ | Kim: hợp Vàng/Nâu; kỵ Đỏ/Hồng/Tím |
 | `HANH_INFO.mau`, `huong`, `vat` | Đúng ngũ hành | | ✅ | |
-| `HANH_INFO.so` | Mộc 3,4 · Hỏa 9 · Thổ 2,5,8 · Kim 6,7 · Thủy 1 | `quy-tac.md` §10.4 dùng **Hà Đồ** (Thủy 1,6; Hỏa 2,7; Mộc 3,8; Kim 4,9; Thổ 5,0) | ⚠️ | Đây là hệ **Lạc Thư/Cửu cung**, cũng rất phổ biến ở VN. Không bắt đổi, nhưng UI phải ghi "Con số theo Lạc Thư (cửu cung)" để nhất quán. Tôi sẽ cập nhật quy tắc chấp nhận hệ này |
+| `HANH_INFO.so` | Mộc 3,4 · Hỏa 9 · Thổ 2,5,8 · Kim 6,7 · Thủy 1 | `quy-tac.md` §10.4 dùng **Hà Đồ** (Thủy 1,6; Hỏa 2,7; Mộc 3,8; Kim 4,9; Thổ 5,0) | ⚠️ | Đây là hệ **Lạc Thư/Cửu cung**, cũng rất phổ biến ở VN. Không bắt đổi, nhưng UI phải ghi "Con số theo Lạc Thư (cửu cung)" để nhất quán. Quy tắc §10.4 chấp nhận hệ này như một lựa chọn trường phái |
 | `BAT_TRACH`, `cungPhiHop` | Khớp §10.2 | | ✅ | |
 | `DU_NIEN_NGHIA['Tuyệt Mệnh']` | "Xấu nhất: hao tổn sức khoẻ, tài lộc — **tuyệt đối** tránh…" | Nguyên tắc 4: không hù dọa | ⚠️ | Đổi thành "Hướng kém nhất — nên tránh đặt cửa chính, giường ngủ; có thể đặt nhà vệ sinh, kho" |
 

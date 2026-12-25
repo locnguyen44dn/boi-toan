@@ -1,7 +1,7 @@
 import { $, $$, esc, tag, disclaimer, details, pform, openSheet, setSheet, focusResult, lunarText, gioText } from '../ui.js';
 import * as store from '../store.js';
 import { CHI, solarToLunar, jdFromDate, jdToDate, hourToChi } from '../engine/lunar.js';
-import { lapLaSo, MH_TEN } from '../engine/tuvi.js';
+import { lapLaSoTuDuong, MH_TEN } from '../engine/tuvi.js';
 import { quanHe, HANH } from '../engine/nguhanh.js';
 import { CUNG_NGHIA, SAO, PHU_TINH, HOA_NGHIA, MH_NGHIA } from '../data/tuvi.js';
 
@@ -25,12 +25,11 @@ export function render(main) {
       return;
     }
     // sinh từ 23h: tính sang ngày âm hôm sau
-    let lu = p.lunar;
-    if (p.h >= 23) { const [d, m, y] = jdToDate(jdFromDate(p.d, p.m, p.y) + 1); const l = solarToLunar(d, m, y); lu = l; }
-    const ls = lapLaSo({ lunarDay: lu.day, lunarMonth: lu.month, lunarYear: lu.year, hourChi: hourToChi(p.h), nam: p.nam, ten: p.ten });
+    const ls = lapLaSoTuDuong({ d: p.d, m: p.m, y: p.y, h: p.h, mi: p.mi, nam: p.nam, ten: p.ten });
+    const lu = { day: ls.lunarDay, month: ls.lunarMonth, leap: ls.lunarLeap };
     const cells = ls.cung.map(c => {
       const [r, col] = POS[c.chi];
-      const chinh = c.chinh.length ? c.chinh.slice(0, 2).map(s => `<div class="laso__chinh hanh--${hk(SAO[s.ten][2])}" style="color:var(--${hk(SAO[s.ten][2])})">${s.ten}<span class="mh"> ${s.mh}</span></div>`).join('') + (c.chinh.length > 2 ? `<div class="laso__chinh">+${c.chinh.length - 2}</div>` : '')
+      const chinh = c.chinh.length ? c.chinh.slice(0, 2).map(s => `<div class="laso__chinh hanh--${hk(SAO[s.ten][2])}">${s.ten.split(' ').slice(0, -1).join(' ')} <span class="laso__star">${s.ten.split(' ').pop()}<span class="mh"> ${s.mh}</span></span></div>`).join('') + (c.chinh.length > 2 ? `<div class="laso__chinh">+${c.chinh.length - 2}</div>` : '')
         : `<div class="laso__chinh muted" style="font-weight:500">Vô chính diệu</div>`;
       const hoa = c.hoa.map(h => h.ten.replace('Hóa ', '')).join(' · ');
       return `<button type="button" class="laso__cung${c.chi === ls.menh ? ' is-menh' : ''}" data-chi="${c.chi}" style="grid-row:${r};grid-column:${col}"
@@ -53,7 +52,7 @@ export function render(main) {
         <div class="seg" role="radiogroup" aria-label="Kiểu hiển thị">
           <label class="seg__opt"><input type="radio" name="tvv" value="luoi"${view === 'luoi' ? ' checked' : ''}><span>Lưới</span></label>
           <label class="seg__opt"><input type="radio" name="tvv" value="ds"${view === 'ds' ? ' checked' : ''}><span>Danh sách</span></label></div></div>
-      <div id="lasoWrap">${view === 'luoi' ? `<div class="laso" role="group" aria-label="Lá số 12 cung">${cells}${center}</div><p class="muted small" style="margin-top:8px">Chạm vào một cung để xem chi tiết. Số góc phải là tuổi bắt đầu đại hạn 10 năm.</p>` : byName.map(c => cungCard(c, ls)).join('')}</div>
+      <div id="lasoWrap">${view === 'luoi' ? `<div class="laso" role="group" aria-label="Lá số 12 cung">${cells}${center}</div><p class="laso__legend">Độ sáng sao: <b>M</b> miếu · <b>V</b> vượng · <b>Đ</b> đắc · <b>B</b> bình · <b>H</b> hãm</p><p class="muted small">Chạm vào một cung để xem chi tiết. Số góc phải là tuổi (tuổi âm) bắt đầu đại hạn 10 năm.</p>` : byName.map(c => cungCard(c, ls)).join('')}</div>
       <section class="section"><h2 class="section__title">Tổng quan</h2>
       <div class="card"><div class="card__head"><div><div class="eyebrow">Cung Mệnh tại ${menh.chiTen}</div>
         <h3 class="card__title">${menh.chinh.length ? menh.chinh.map(s => s.ten).join(' – ') : 'Vô chính diệu'}</h3></div></div>
@@ -77,7 +76,7 @@ function luanCung(c, ls) {
   if (tot.length) parts.push(`<p>${tag('tot', 'Cát tinh')} ${tot.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
   if (xau.length) parts.push(`<p>${tag('xau', 'Sát tinh')} ${xau.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
   c.hoa.forEach(h => parts.push(`<p>${tag(HOA_NGHIA[h.ten][0], h.ten)} ${h.sao} — ${HOA_NGHIA[h.ten][1]}.</p>`));
-  parts.push(`<p class="small muted">Vòng Tràng sinh: ${c.trangSinh} · Đại hạn từ ${c.daiHan} tuổi.</p>`);
+  parts.push(`<p class="small muted">Vòng Tràng sinh: ${c.trangSinh} · Đại hạn từ ${c.daiHan} tuổi (tuổi âm).</p>`);
   return parts.join('');
 }
 function cungCard(c, ls) {
@@ -85,7 +84,11 @@ function cungCard(c, ls) {
     <h3 class="card__title">${c.chinh.map(s => `${s.ten} <span class="mh-tag mh-${s.mh}">${MH_TEN[s.mh]}</span>`).join(', ') || 'Vô chính diệu'}</h3>${luanCung(c, ls)}</div>`;
 }
 function openCung(chi, ls, res) {
-  openSheet('', '', { onClose: () => $$('.laso__cung', res).forEach(b => b.classList.remove('is-active', 'is-tam-hop')) });
+  if (!matchMedia('(min-width: 1024px)').matches) {
+    const cell = $(`.laso__cung[data-chi="${chi}"]`, res);
+    if (cell) window.scrollTo(0, window.scrollY + cell.getBoundingClientRect().top - 64 - 8);
+  }
+  openSheet('', '', { short: true, onClose: () => $$('.laso__cung', res).forEach(b => b.classList.remove('is-active', 'is-tam-hop')) });
   showCung(chi, ls, res);
 }
 function showCung(chi, ls, res) {
@@ -95,7 +98,7 @@ function showCung(chi, ls, res) {
   setSheet(`Cung ${c.ten} — ${c.chiTen}`, `<p class="muted">${c.canChi} · ${c.chinh.length} chính tinh · đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi</p>
     <div class="tags" style="margin:8px 0">${c.chinh.map(s => tag(mhMuc(s.mh), `${s.ten} · ${MH_TEN[s.mh]}`)).join('')}</div>${luanCung(c, ls)}
     ${c.phu.length ? `<p class="small"><b>Phụ tinh:</b> ${c.phu.join(', ')}</p>` : ''}
-    <p class="small muted">Tam phương tứ chính: ${tam.slice(1).map(z => ls.cung[z].ten).join(', ')} (đã đánh dấu trên lá số).</p>
+    <p class="small muted">Tam phương tứ chính: ${tam.slice(1).map(z => ls.cung[z].ten).join(', ')} (viền vàng trên lá số).</p>
     <div class="row row--between" style="margin-top:12px"><button class="btn btn--ghost" data-nb="-1">‹ ${ls.cung[md(chi - 1)].ten}</button><button class="btn btn--ghost" data-nb="1">${ls.cung[md(chi + 1)].ten} ›</button></div>`);
   $$('#sheetBody [data-nb]').forEach(x => x.onclick = () => showCung(md(chi + +x.dataset.nb), ls, res));
 }

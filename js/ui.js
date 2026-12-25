@@ -19,7 +19,7 @@ export function meter(diem) {
   const segs = Array.from({ length: 10 }, (_, i) => `<span class="meter__seg${i < on ? ' is-on' : ''}"></span>`).join('');
   return `<div class="meter meter--${muc}" role="img" aria-label="Điểm ${num(diem)} trên 10, ${MUC_TEN[muc]}"><div class="meter__bar" aria-hidden="true">${segs}</div><span class="meter__value" aria-hidden="true">${num(diem)}/10</span>${tag(muc)}</div>`;
 }
-export const disclaimer = (extra = '') => `<p class="disclaimer">${extra ? esc(extra) + ' ' : ''}Thông tin mang tính tham khảo.</p>`;
+export const disclaimer = (extra = '') => `<p class="disclaimer">${extra ? esc(extra) + ' ' : ''}Thông tin mang tính tham khảo – giải trí.</p>`;
 export const details = (summary, body, open = false) => `<details${open ? ' open' : ''}><summary>${esc(summary)}</summary><div class="details__body">${body}</div></details>`;
 export const fmtDate = (d, m, y) => `${pad(d)}/${pad(m)}/${y}`;
 export const isoDate = (d, m, y) => `${y}-${pad(m)}-${pad(d)}`;
@@ -48,8 +48,9 @@ export function toast(msg, action) {
 
 // ---- Sheet ----
 let sheetOpener = null, sheetOnClose = null;
-export function openSheet(title, bodyHtml, { onClose, onMount } = {}) {
+export function openSheet(title, bodyHtml, { onClose, onMount, short = false } = {}) {
   const sh = $('#sheet');
+  sh.classList.toggle('sheet--short', short);
   sheetOpener = document.activeElement;
   sheetOnClose = onClose || null;
   $('#sheetTitle').textContent = title;
@@ -98,7 +99,7 @@ export function initSheet() {
 const YEAR_MIN = 1900, YEAR_MAX = 2100;
 function yearOptions(sel) {
   let o = '';
-  for (let y = YEAR_MIN; y <= YEAR_MAX; y++) o += `<option value="${y}"${y === sel ? ' selected' : ''}>${y} · ${CAN[yearCan(y)]} ${CHI[yearChi(y)]}</option>`;
+  for (let y = YEAR_MIN; y <= YEAR_MAX; y++) o += `<option value="${y}"${y === sel ? ' selected' : ''} label="${y}">${y} · ${CAN[yearCan(y)]} ${CHI[yearChi(y)]}</option>`;
   return o;
 }
 const rangeOptions = (a, b, sel, label = x => x) => Array.from({ length: b - a + 1 }, (_, i) => a + i)
@@ -120,8 +121,11 @@ export function pform(host, opts) {
   let editing = null;              // hồ sơ đang sửa
   const def = store.defaultProfile();
   if (o.initialId && profiles.find(p => p.id === o.initialId)) sel = o.initialId;
+  else if (o.pickOther && profiles.length > 1) sel = (profiles.find(p => p.id !== def?.id) || profiles[0]).id;
   else if (o.autoSelect && def && def.id !== o.excludeId) sel = def.id;
   else sel = profiles.length ? null : 'new';
+  if (o.mode === 'new') sel = 'new';
+  if (o.mode === 'edit' && sel && sel !== 'new') editing = profiles.find(p => p.id === sel) || null;
 
   const current = () => sel === 'temp' ? temp : profiles.find(p => p.id === sel) || null;
 
@@ -138,9 +142,9 @@ export function pform(host, opts) {
       body = `<div class="pform__summary"><div><b>${esc(L.l1)}</b><span class="muted small">${esc(L.l2)} · ${esc(L.l3)}</span></div>
         <button type="button" class="btn btn--ghost" data-act="edit">Sửa ›</button></div>`;
     } else body = `<p class="muted small">Chọn một người ở trên hoặc thêm người mới.</p>`;
-    host.innerHTML = `<div class="pform${o.compact ? ' pform--compact' : ''} card">
+    host.innerHTML = `<div class="pform${o.compact ? ' pform--compact' : ''}${o.card === false ? '' : ' card'}">
       <div class="eyebrow">${esc(o.label)}</div>
-      <div class="chips pform__profiles" role="group" aria-label="${esc(o.label)}">${profiles.length || temp ? chips : ''}</div>
+      ${o.chips === false ? '' : `<div class="chips pform__profiles" role="group" aria-label="${esc(o.label)}">${profiles.length || temp ? chips : ''}</div>`}
       ${body}</div>`;
     bind();
   }
@@ -167,8 +171,8 @@ export function pform(host, opts) {
           <label class="seg__opt"><input type="radio" name="loai" value="am"${loai === 'am' ? ' checked' : ''}><span>Âm</span></label>
         </div></div>
         <div class="date3" role="group" aria-labelledby="${id}-ns" style="margin-top:8px">
-          <select name="d" aria-label="Ngày" aria-describedby="${id}-date-e">${rangeOptions(1, 31, src.d, v => 'Ngày ' + v)}</select>
-          <select name="m" aria-label="Tháng">${rangeOptions(1, 12, src.m, v => 'Th. ' + v)}</select>
+          <select name="d" aria-label="Ngày" aria-describedby="${id}-date-e">${rangeOptions(1, 31, src.d)}</select>
+          <select name="m" aria-label="Tháng">${rangeOptions(1, 12, src.m, v => 'Th ' + v)}</select>
           <select name="y" aria-label="Năm">${yearOptions(src.y)}</select>
         </div>
         <input class="field__input" name="typed" inputmode="numeric" autocomplete="bday" placeholder="dd/mm/yyyy" maxlength="10" aria-label="Gõ ngày sinh dạng ngày/tháng/năm" hidden style="margin-top:8px">
@@ -187,7 +191,7 @@ export function pform(host, opts) {
         <div class="field__error" data-gio-e>✕ Hãy chọn giờ sinh, hoặc chọn “Không rõ”.</div></div>` : ''}
       <div class="field"><label class="check"><input type="checkbox" name="save"${p || !profiles.length || true ? ' checked' : ''}> Lưu vào hồ sơ</label>
         <label class="check"><input type="checkbox" name="def"${!profiles.length || (p && store.defaultProfile()?.id === p.id) ? ' checked' : ''}> Đặt làm mặc định</label></div>
-      <div class="row">${editing ? '<button type="button" class="btn btn--ghost" data-act="cancel">Huỷ</button>' : ''}
+      <div class="row">${editing || o.mode ? '<button type="button" class="btn btn--ghost" data-act="cancel">Huỷ</button>' : ''}
       <button type="submit" class="btn btn--primary">${esc(o.submitLabel || 'Xem kết quả')}</button></div>
     </form>`;
   }
@@ -202,7 +206,7 @@ export function pform(host, opts) {
     const ed = $('[data-act=edit]', host);
     if (ed) ed.onclick = () => { editing = current(); render(); };
     const cancel = $('[data-act=cancel]', host);
-    if (cancel) cancel.onclick = () => { editing = null; render(); };
+    if (cancel) cancel.onclick = () => { if (o.mode) { closeSheet(); return; } editing = null; render(); };
     const f = $('.pform__form', host);
     if (!f) return;
     const upd = () => update(f);
@@ -248,7 +252,7 @@ export function pform(host, opts) {
     const { loai, m, y } = readDate(f);
     // ngày âm tối đa 30
     const dSel = f.d; const maxD = loai === 'am' ? 30 : 31;
-    if (dSel.options.length !== maxD) { const cur = Math.min(+dSel.value, maxD); dSel.innerHTML = rangeOptions(1, maxD, cur, v => 'Ngày ' + v); }
+    if (dSel.options.length !== maxD) { const cur = Math.min(+dSel.value, maxD); dSel.innerHTML = rangeOptions(1, maxD, cur); }
     const lp = $('[data-leap]', f);
     lp.hidden = !(loai === 'am' && leapMonthOf(y) === m);
     const r = checkDate(f);
@@ -280,7 +284,7 @@ export function pform(host, opts) {
     let bad = null;
     const tenF = $('[data-f=ten]', f);
     if (tenF) {
-      const miss = o.requireTen && !f.ten.value.trim();
+      const miss = !!o.requireTen && !f.ten.value.trim();
       tenF.classList.toggle('is-invalid', miss); f.ten.toggleAttribute('aria-invalid', miss);
       if (miss) bad = f.ten;
     }
@@ -312,7 +316,7 @@ export function pform(host, opts) {
 
   render();
   const cur = current();
-  if (cur) queueMicrotask(() => o.onResult(cur));
+  if (cur && !o.mode) queueMicrotask(() => o.onResult(cur));
   return { refresh: render, current };
 }
 

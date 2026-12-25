@@ -25,7 +25,7 @@ export function render(main, r) {
     <section class="cal" id="cal" aria-label="Lịch tháng"></section>
     <section class="section" id="holidays"></section></div>
     <aside class="cal-side card" id="side" hidden></aside></div>
-    <div class="row" style="margin-top:12px"><button class="btn btn--secondary" id="btnDoi">⇄ Đổi ngày âm – dương</button></div>
+    <div class="cal-actions"><button class="btn btn--secondary" id="btnDoi">⇄ Đổi ngày âm – dương</button></div>
     <div class="sticky-cta"><button class="btn btn--primary btn--block" id="btnTim">🔍 Tìm ngày tốt</button></div>
     ${disclaimer()}</div>`;
 
@@ -59,14 +59,14 @@ export function render(main, r) {
     cal.className = 'cal' + (mode === 'am' ? ' cal--am' : '');
     cal.innerHTML = `<div class="cal__head">
         <button class="btn btn--icon" data-mv="-1" aria-label="Tháng trước"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
-        <div class="cal__month" aria-live="polite"><b>Tháng ${m} / ${y}</b><small>${amLabel} · ${canChiName(yearCan(l2.year), yearChi(l2.year))}</small></div>
+        <div class="cal__month" aria-live="polite">${mode === 'am' ? `<b>${amLabel} ${canChiName(yearCan(l2.year), yearChi(l2.year))}</b><small>Tháng ${m}/${y} dương lịch</small>` : `<b>Tháng ${m} / ${y}</b><small>${amLabel} · ${canChiName(yearCan(l2.year), yearChi(l2.year))}</small>`}</div>
         <button class="btn btn--icon" data-mv="1" aria-label="Tháng sau"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
       <div class="cal__tools"><div class="seg" role="radiogroup" aria-label="Hiển thị số chính">
         <label class="seg__opt"><input type="radio" name="cm" value="duong"${mode === 'duong' ? ' checked' : ''}><span>Dương</span></label>
         <label class="seg__opt"><input type="radio" name="cm" value="am"${mode === 'am' ? ' checked' : ''}><span>Âm</span></label></div>
         ${m !== tm || y !== ty ? '<button class="btn btn--ghost" data-today>Hôm nay</button>' : ''}</div>
       <div class="cal__dow" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
-      <div class="cal__grid" role="grid" aria-label="Các ngày tháng ${m}/${y}">${cells}</div>
+      <div class="cal__grid" role="group" aria-label="Các ngày tháng ${m}/${y}">${cells}</div>
       <div class="cal__legend"><span><i class="d d--tot"></i>Ngày tốt</span><span><i class="d d--xau"></i>Ngày xấu</span><span><i class="d d--le"></i>Lễ, Tết</span><span><i class="d d--today"></i>Hôm nay</span></div>`;
     const hol = infos.flatMap((info, i) => info.le.map(l => `<li><a href="#/ngay/${isoDate(i + 1, m, y)}">◆ ${i + 1}/${m} — ${esc(l)}</a></li>`));
     $('#holidays', main).innerHTML = hol.length ? `<h2 class="section__title">Ngày lễ trong tháng</h2><ul class="link-list" style="padding-left:20px">${hol.join('')}</ul>` : '';
@@ -112,6 +112,7 @@ export function render(main, r) {
   cal.addEventListener('touchend', e => { if (sx == null) return; const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 60) move(dx < 0 ? 1 : -1); sx = null; });
 
   draw();
+  if (wide.matches && m === tm && y === ty) pick(td, $(`.cal__day[data-d="${td}"]`, cal));
   $('#btnTim', main).onclick = () => timSheet();
   $('#btnDoi', main).onclick = () => doiSheet();
   if (q.get('tim')) setTimeout(timSheet, 50);

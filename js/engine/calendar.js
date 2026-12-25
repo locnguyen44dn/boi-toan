@@ -54,6 +54,8 @@ export const TU28 = [
 // mốc: 1/1/2025 (JD 2460677) sao Sâm (thứ tư — Thủy) → (jd + 11) % 28
 export const tuNgay = jd => (jd + 11) % 28;
 
+// Ngày kỵ nặng: không bao giờ xếp "Tốt"
+export const KY_NANG = ['Thọ Tử', 'Dương Công Kỵ Nhật'];
 // Ngày kỵ theo âm lịch
 const TAM_NUONG = [3, 7, 13, 18, 22, 27];
 const NGUYET_KY = [5, 14, 23];
@@ -69,10 +71,10 @@ export function ngayKy(lu, chiNgay) {
   const out = [];
   if (TAM_NUONG.includes(lu.day)) out.push({ ten: 'Tam Nương', mota: 'Kỵ cưới hỏi, khởi công, xuất hành, khai trương.' });
   if (NGUYET_KY.includes(lu.day)) out.push({ ten: 'Nguyệt Kỵ', mota: '“Mùng năm, mười bốn, hai ba — đi chơi cũng thiệt nữa là đi buôn”. Kỵ đi xa, làm việc lớn.' });
-  if ((DUONG_CONG[lu.month] || []).includes(lu.day)) out.push({ ten: 'Dương Công Kỵ Nhật', mota: 'Một trong 13 ngày đại kỵ trong năm, nên tránh mọi việc trọng đại.' });
+  if ((DUONG_CONG[lu.month] || []).includes(lu.day)) out.push({ ten: 'Dương Công Kỵ Nhật', mota: 'Một trong 13 ngày kỵ lớn trong năm — nên cân nhắc, ưu tiên chọn ngày khác cho việc lớn.' });
   if (SAT_CHU[lu.month] === chiNgay) out.push({ ten: 'Sát Chủ', mota: 'Kỵ xây nhà, cưới hỏi, nhập trạch, mua bán lớn — nên cân nhắc việc lớn.' });
   if (SAT_CHU_AM[lu.month] === chiNgay) out.push({ ten: 'Sát Chủ Âm', mota: 'Kỵ việc âm phần: an táng, sửa mộ — nên chọn ngày khác cho các việc này.' });
-  if (THO_TU[lu.month] === chiNgay) out.push({ ten: 'Thọ Tử', mota: 'Trăm sự đều kỵ, nhất là khởi công, cưới hỏi.' });
+  if (THO_TU[lu.month] === chiNgay) out.push({ ten: 'Thọ Tử', mota: 'Dân gian kiêng làm việc lớn (khởi công, cưới hỏi) — nên cân nhắc, ưu tiên chọn ngày khác.' });
   return out;
 }
 
@@ -84,9 +86,9 @@ export function tuoiXung(cNgay, zNgay) {
 
 // Lễ, tết
 const LE_DUONG = {
-  '1/1': 'Tết Dương lịch', '14/2': 'Lễ Tình nhân', '8/3': 'Quốc tế Phụ nữ', '30/4': 'Giải phóng miền Nam',
-  '1/5': 'Quốc tế Lao động', '1/6': 'Quốc tế Thiếu nhi', '2/9': 'Quốc khánh', '20/10': 'Phụ nữ Việt Nam',
-  '20/11': 'Nhà giáo Việt Nam', '24/12': 'Đêm Giáng sinh', '25/12': 'Lễ Giáng sinh',
+  '1/1': 'Tết Dương lịch', '3/2': 'Thành lập Đảng CSVN', '14/2': 'Lễ Tình nhân', '8/3': 'Quốc tế Phụ nữ', '30/4': 'Giải phóng miền Nam',
+  '1/5': 'Quốc tế Lao động', '19/5': 'Sinh nhật Bác Hồ', '1/6': 'Quốc tế Thiếu nhi', '27/7': 'Thương binh – Liệt sĩ', '2/9': 'Quốc khánh', '20/10': 'Phụ nữ Việt Nam',
+  '20/11': 'Nhà giáo Việt Nam', '22/12': 'Quân đội Nhân dân', '24/12': 'Đêm Giáng sinh', '25/12': 'Lễ Giáng sinh',
 };
 const LE_AM = {
   '1/1': 'Tết Nguyên Đán', '2/1': 'Mùng 2 Tết', '3/1': 'Mùng 3 Tết', '15/1': 'Rằm tháng Giêng',
@@ -106,7 +108,7 @@ export const VIEC = {
   'cuoi-hoi': { ten: 'Cưới hỏi', icon: '💍', truc: ['Định', 'Thành', 'Khai', 'Mãn'], kyTruc: ['Phá', 'Bế', 'Nguy', 'Trừ'] },
   'dong-tho': { ten: 'Động thổ, xây nhà', icon: '🏗️', truc: ['Chấp', 'Thành', 'Khai', 'Định'], kyTruc: ['Kiến', 'Phá', 'Nguy', 'Bế'] },
   'khai-truong': { ten: 'Khai trương', icon: '🏪', truc: ['Mãn', 'Thành', 'Khai', 'Định'], kyTruc: ['Phá', 'Bế', 'Thu', 'Nguy'] },
-  'xuat-hanh': { ten: 'Xuất hành, đi xa', icon: '🧳', truc: ['Kiến', 'Khai', 'Thành', 'Mãn'], kyTruc: ['Phá', 'Bế', 'Nguy', 'Chấp', 'Trừ'] },
+  'xuat-hanh': { ten: 'Xuất hành, đi xa', icon: '🧳', truc: ['Kiến', 'Khai', 'Thành', 'Mãn'], kyTruc: ['Phá', 'Bế', 'Nguy', 'Chấp', 'Trừ', 'Thu'] },
   'nhap-trach': { ten: 'Nhập trạch (về nhà mới)', icon: '🏠', truc: ['Thành', 'Khai', 'Định', 'Mãn'], kyTruc: ['Phá', 'Nguy', 'Bế', 'Chấp'] },
   'ky-ket': { ten: 'Ký hợp đồng, giao dịch', icon: '📝', truc: ['Định', 'Thành', 'Khai', 'Mãn'], kyTruc: ['Phá', 'Bế', 'Nguy'] },
   'cau-tai': { ten: 'Cầu tài, mua sắm lớn', icon: '💰', truc: ['Mãn', 'Thu', 'Thành', 'Khai'], kyTruc: ['Phá', 'Nguy', 'Bế'] },
@@ -144,7 +146,9 @@ export function dayInfo(d, m, y) {
   diem += THAN[than][1] ? 2 : -2;
   diem += TRUC[truc].loai;
   diem += TU28[tu][1] ? 1 : -1;
-  diem -= ky.length * 1.5;
+  // Sát Chủ Âm chỉ kỵ việc âm phần → trừ nhẹ; Thọ Tử / Dương Công kỵ nặng → tối đa mức Trung bình
+  diem -= ky.reduce((s, k) => s + (k.ten === 'Sát Chủ Âm' ? 0.5 : 1.5), 0);
+  if (ky.some(k => KY_NANG.includes(k.ten))) diem = Math.min(diem, 6.5);
   diem = Math.max(0, Math.min(10, Math.round(diem * 2) / 2));
   const muc = mucDiem(diem);
   return {
@@ -167,7 +171,7 @@ export function danhGiaViec(info, viecKey, chiTuoi = null) {
   if (v.truc.includes(info.truc.ten)) { s += 3; ly.push(`Trực ${info.truc.ten} hợp việc`); }
   else if (v.kyTruc.includes(info.truc.ten)) { s -= 3; ly.push(`Trực ${info.truc.ten} kỵ việc này`); }
   if (info.tu.tot) { s += 1; ly.push(`Sao ${info.tu.ten} tốt`); } else { s -= 1; ly.push(`Sao ${info.tu.ten} xấu`); }
-  for (const k of info.ky) { s -= 4; ly.push(`Phạm ${k.ten}`); }
+  for (const k of info.ky) { if (k.ten === 'Sát Chủ Âm') continue; s -= 4; ly.push(`Phạm ${k.ten}`); }
   if (chiTuoi != null) {
     if (isXung(chiTuoi, info.chi)) { s -= 4; ly.push(`Ngày ${CHI[info.chi]} xung tuổi ${CHI[chiTuoi]}`); }
     else if (isHai(chiTuoi, info.chi)) { s -= 1; ly.push(`Ngày lục hại với tuổi`); }
@@ -175,7 +179,8 @@ export function danhGiaViec(info, viecKey, chiTuoi = null) {
   }
   if (viecKey === 'cuoi-hoi' && info.lunar.month === 7) { s -= 2; ly.push('Tháng 7 âm (tháng Ngâu) dân gian kiêng cưới'); }
   // quy về thang 10: điểm thô tối đa +9
-  const diem10 = Math.max(0, Math.min(10, Math.round((5 + s * 5 / 9) * 2) / 2));
+  let diem10 = Math.max(0, Math.min(10, Math.round((5 + s * 5 / 9) * 2) / 2));
+  if (info.ky.some(k => KY_NANG.includes(k.ten))) diem10 = Math.min(diem10, 6.5);
   return { diem: diem10, tho: s, muc: mucDiem(diem10), ly };
 }
 

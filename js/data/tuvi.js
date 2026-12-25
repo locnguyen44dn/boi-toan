@@ -32,7 +32,7 @@ export const SAO = {
 };
 export const PHU_TINH = {
   'Lộc Tồn': ['tot', 'Lộc trời, giữ tiền tốt'], 'Kình Dương': ['xau', 'Cứng rắn, dễ va chạm'], 'Đà La': ['xau', 'Chậm trễ, dây dưa'],
-  'Thiên Khôi': ['tot', 'Quý nhân nam giúp đỡ'], 'Thiên Việt': ['tot', 'Quý nhân nữ giúp đỡ'],
+  'Thiên Khôi': ['tot', 'Quý nhân dương (ban ngày) giúp đỡ'], 'Thiên Việt': ['tot', 'Quý nhân âm (ban đêm) giúp đỡ'],
   'Văn Xương': ['tot', 'Văn chương, thi cử'], 'Văn Khúc': ['tot', 'Tài nghệ, ăn nói'],
   'Tả Phù': ['tot', 'Có người trợ lực'], 'Hữu Bật': ['tot', 'Có người phò tá'],
   'Địa Không': ['xau', 'Hao tán, ý tưởng viển vông'], 'Địa Kiếp': ['xau', 'Trắc trở bất ngờ'],

@@ -5,12 +5,12 @@ import { mucDiem } from '../engine/calendar.js';
 export function render(main) {
   main.innerHTML = `<div class="page"><h1 class="page__title">Tình duyên</h1>
     <div id="pfA"></div><div class="couple-heart" aria-hidden="true">💞</div><div id="pfB"></div>
-    <div id="err"></div><div id="res" aria-live="polite"></div><p class="disclaimer" id="discl">Thông tin mang tính tham khảo.</p></div>`;
+    <div id="err"></div><div id="res" aria-live="polite"></div><p class="disclaimer" id="discl">Thông tin mang tính tham khảo – giải trí.</p></div>`;
   let A = null, B = null;
   const opts = (label, set) => ({ need: { ten: true, gio: false, gioiTinh: true }, compact: true, label,
     onResult: (p, ev) => { set(p); show(); if (ev?.submitted && A && B) focusResult($('#res', main)); } });
   pform($('#pfA', main), opts('Người thứ nhất', p => { A = p; }));
-  pform($('#pfB', main), { ...opts('Người thứ hai', p => { B = p; }), autoSelect: false });
+  pform($('#pfB', main), { ...opts('Người thứ hai', p => { B = p; }), autoSelect: false, pickOther: true });
 
   function show() {
     const res = $('#res', main), err = $('#err', main);
@@ -25,7 +25,7 @@ export function render(main) {
       <text class="ring__value" x="80" y="90">${num(r.tong)}/10</text></svg>`;
     const LA = personLines(A), LB = personLines(B);
     const rows = r.tieuChi.map(t => {
-      const m = t.diem / t.max >= 0.75 ? 'tot' : t.diem / t.max >= 0.5 ? 'tb' : 'xau';
+      const m = mucDiem(t.diem / t.max * 10);
       return `<div class="result-card criteria__row"><div class="card__head"><div><b>${esc(t.ten)}</b><br><span class="muted small">${esc(t.a)} – ${esc(t.b)}</span></div>
         ${tag(m, `${t.nhan} · ${num(t.diem)}/${t.max}`)}</div>${details('Giải thích', `<p>${esc(t.giai)}</p>`)}</div>`;
     }).join('');

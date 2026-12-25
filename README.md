@@ -19,7 +19,7 @@ Web tĩnh, JavaScript thuần (ES modules), không cần build, không cần má
 ## Chạy thử
 ```sh
 npm start          # http://127.0.0.1:8765
-npm test           # 96 ca kiểm thử phần tính toán (docs/quy-tac.md)
+npm test           # 112 ca kiểm thử phần tính toán (docs/quy-tac.md)
 node tests/qa.mjs http://127.0.0.1:8765/ /tmp/hc-shots 360 740 dark   # chụp màn hình + kiểm tra giao diện
 ```
 

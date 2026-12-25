@@ -1,7 +1,7 @@
 // Bát tự (Tứ trụ): năm đổi tại Lập xuân, tháng đổi tại mỗi "tiết", ngày đổi lúc 23h (đầu giờ Tý).
 import {
   CAN, CHI, jdFromDate, dayCan, dayChi, yearCan, yearChi, hourCan, hourToChi, canChiName,
-  sunLongitudeDeg, findSunLongitude, localToJdUT, jdUTToLocal,
+  sunApparentDeg, findSunLongitude, localToJdUT, jdUTToLocal,
 } from './lunar.js';
 import { HANH, CAN_HANH, CHI_HANH, sinh, khac, sinhRa, biKhac, napAm } from './nguhanh.js';
 
@@ -51,7 +51,7 @@ export function lapBatTu({ d, m, y, h = null, mi = 0, nam = true }) {
   const by = t >= lx ? y : y - 1;
   const yc = yearCan(by), yz = yearChi(by);
   // tháng theo tiết
-  const deg = sunLongitudeDeg(t);
+  const deg = sunApparentDeg(t);
   const mi12 = Math.floor((((deg - 315) % 360) + 360) % 360 / 30); // 0 = Dần
   const mc = (yc * 2 + 2 + mi12) % 10, mz = (mi12 + 2) % 12;
   // ngày (từ 23h tính sang ngày hôm sau)
@@ -81,10 +81,14 @@ export function lapBatTu({ d, m, y, h = null, mi = 0, nam = true }) {
   const muc = tyLe >= 0.5 ? 'vuong' : tyLe <= 0.35 ? 'nhuoc' : 'trungHoa';
   const vuong = muc === 'vuong';
   // dụng thần: thân vượng → hành tiết/hao/khắc (thực thương, tài, quan) yếu nhất; thân nhược → ấn, tỷ
-  const nhom = muc === 'vuong' ? [sinh(dmH), khac(dmH), biKhac(dmH)] : muc === 'nhuoc' ? [sinhRa(dmH), dmH] : [0, 1, 2, 3, 4];
+  // trung hoà: bổ cho phía đang nghiêng yếu (< 43% → ấn, tỷ; còn lại → thực thương, tài, quan)
+  const nghiengNhuoc = muc === 'nhuoc' || (muc === 'trungHoa' && tyLe < 0.43);
+  const nhom = nghiengNhuoc ? [sinhRa(dmH), dmH] : [sinh(dmH), khac(dmH), biKhac(dmH)];
   const hyDung = [...nhom].sort((a, b) => count[a] - count[b]).slice(0, 2);
+  // Trung hoà: kỵ = hành nhiều nhất, nhưng không lấy phe trợ thân khi đang nghiêng nhược (< 43%) và ngược lại
+  const loai = tyLe < 0.43 ? [dmH, sinhRa(dmH)] : [sinh(dmH), khac(dmH), biKhac(dmH)];
   const kyThan = muc === 'vuong' ? [sinhRa(dmH), dmH] : muc === 'nhuoc' ? [biKhac(dmH), khac(dmH)]
-    : [0, 1, 2, 3, 4].sort((a, b) => count[b] - count[a]).slice(0, 1);
+    : [0, 1, 2, 3, 4].filter(e => !loai.includes(e) && !hyDung.includes(e)).sort((a, b) => count[b] - count[a]).slice(0, 1);
   // đại vận
   const duong = yc % 2 === 0;
   const thuan = (duong && nam) || (!duong && !nam);
@@ -104,8 +108,21 @@ export function lapBatTu({ d, m, y, h = null, mi = 0, nam = true }) {
     count: count.map((v, i) => ({ hanh: HANH[i], v: Math.round(v * 10) / 10 })),
     vuong, muc, mucTen: { vuong: 'Thân vượng', nhuoc: 'Thân nhược', trungHoa: 'Trung hoà' }[muc], tyLe: Math.round(tyLe * 100), hyDung: hyDung.map(i => HANH[i]), kyThan: kyThan.map(i => HANH[i]),
     namBatTu: by, thuan, tuoiKhoi, daiVan,
-    gioRo: h != null,
+    gioRo: h != null, satTiet: satTiet(d, m, y, h, mi, t, mi12),
   };
+}
+
+// Sinh sát giờ giao tiết (±1 giờ; không rõ giờ: ngày sinh có giao tiết) → trụ năm/tháng có thể khác
+function satTiet(d, m, y, h, mi, t, mi12) {
+  const truoc = findSunLongitude((315 + mi12 * 30) % 360, t - 35);
+  const sau = findSunLongitude((315 + (mi12 + 1) * 30) % 360, t);
+  if (h != null) {
+    const gan = Math.min(t - truoc, sau - t);
+    return gan < 1 / 24 ? { luc: jdUTToLocal(t - truoc < sau - t ? truoc : sau) } : null;
+  }
+  const d0 = localToJdUT(d, m, y, 0, 0), d1 = d0 + 1;
+  const x = [truoc, sau].find(v => v >= d0 && v < d1);
+  return x ? { luc: jdUTToLocal(x) } : null;
 }
 
 export { CAN, CHI, jdUTToLocal };

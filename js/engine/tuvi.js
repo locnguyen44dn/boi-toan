@@ -1,6 +1,6 @@
 // Tử Vi Đẩu Số — an lá số theo trường phái phổ biến tại Việt Nam.
 // Vị trí cung đánh số theo địa chi: 0 = Tý ... 11 = Hợi.
-import { CAN, CHI, canChiName, yearCan, yearChi } from './lunar.js';
+import { CAN, CHI, canChiName, yearCan, yearChi, jdFromDate, jdToDate, solarToLunar, hourToChi } from './lunar.js';
 import { napAm, HANH } from './nguhanh.js';
 
 export const CUNG = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc',
@@ -126,6 +126,14 @@ export function lapLaSo({ lunarDay, lunarMonth, lunarYear, hourChi, nam, ten = '
     banMenh: napAm(yc, yz), cuc: cucTen, cucSo, cucHanh: HANH[na.hanh],
     menh, than, thanCu: thanCung, cung,
   };
+}
+
+// Lập lá số từ ngày giờ dương lịch (giờ VN). Sinh từ 23h → tính sang ngày âm hôm sau, giờ Tý.
+export function lapLaSoTuDuong({ d, m, y, h, mi = 0, nam, ten = '' }) {
+  let [dd, mm, yy] = [d, m, y];
+  if (h >= 23) [dd, mm, yy] = jdToDate(jdFromDate(d, m, y) + 1);
+  const lu = solarToLunar(dd, mm, yy);
+  return { ...lapLaSo({ lunarDay: lu.day, lunarMonth: lu.month, lunarYear: lu.year, hourChi: hourToChi(h), nam, ten }), lunarLeap: lu.leap };
 }
 
 export { CAN, CHI };

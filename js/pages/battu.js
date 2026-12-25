@@ -36,6 +36,7 @@ export function render(main) {
       <h2 class="card__title" style="font-size:var(--fs-20)">Nhật chủ ${b.nhatChu.ten} ${b.nhatChu.hanhTen} · ${b.mucTen}</h2>
       <p class="result__summary">${tag(b.muc === 'trungHoa' ? 'tot' : 'tb', b.mucTen)}
         Hỷ dụng: ${b.hyDung.map(h => hanhByName(h)).join(' ')} · Kỵ: ${b.kyThan.map(h => hanhByName(h)).join(' ')}</p>
+      ${b.satTiet ? `<div class="note">Bạn sinh sát giờ giao tiết khí (khoảng ${String(b.satTiet.luc.h).padStart(2, '0')}:${String(b.satTiet.luc.mi).padStart(2, '0')} ngày ${b.satTiet.luc.d}/${b.satTiet.luc.m}, sai số khoảng ±15 phút). Trụ tháng (và trụ năm nếu là Lập xuân) có thể khác — nên đối chiếu thêm.</div>` : ''}
       <div class="tru-grid" style="margin-top:12px">${cols}</div>
       <p class="muted small" style="margin-top:8px">Tàng can kèm viết tắt thập thần (vd TQ = Thương Quan). Năm Bát tự tính từ Lập xuân (${b.namBatTu}).${b.gioRo ? '' : ' Chưa có giờ sinh — luận theo 3 trụ.'}</p>
       <section class="card" style="margin-top:16px"><h3 class="card__title">Ngũ hành trong lá số</h3>${bars}
@@ -45,7 +46,7 @@ export function render(main) {
         ${details('Sự nghiệp', `<p>${nc[2]}</p><p>Nên bổ sung hành ${b.hyDung.join(', ')}: ${b.hyDung.map(h => esc(HANH_GOI_Y[h])).join(' ')}</p>`)}
         ${details('Thập thần nổi bật', thapThanCo.map(t => `<p><b>${t}:</b> ${THAP_THAN_NGHIA[t]}</p>`).join(''))}
         ${details('Đại vận 10 năm', `<table class="table"><thead><tr><th>Tuổi</th><th>Đại vận</th><th>Thập thần</th></tr></thead><tbody>${b.daiVan.map(d => `<tr><td>${d.tu}–${d.den}</td><td>${d.ten}</td><td>${d.thapThan}</td></tr>`).join('')}</tbody></table><p class="small muted">${b.thuan ? 'Thuận' : 'Nghịch'} hành, khởi vận khoảng ${b.tuoiKhoi} tuổi.</p>`)}
-        ${details('Sức khoẻ', `<p>Hành ${b.count.filter(c => c.v === 0).map(c => c.hanh).join(', ') || 'nào'} ${b.count.some(c => c.v === 0) ? 'đang thiếu — nên chú ý cơ quan tương ứng (Mộc: gan; Hỏa: tim; Thổ: tỳ vị; Kim: phổi; Thủy: thận) và giữ lối sống cân bằng.' : 'không thiếu — ngũ hành khá đầy đủ, hãy duy trì lối sống điều độ.'}</p>`)}
+        ${details('Cân bằng ngũ hành', `<p>Hành ${b.count.filter(c => c.v === 0).map(c => c.hanh).join(', ') || 'nào'} ${b.count.some(c => c.v === 0) ? 'đang thiếu — nên chú ý cơ quan tương ứng (Mộc: gan; Hỏa: tim; Thổ: tỳ vị; Kim: phổi; Thủy: thận) và giữ lối sống cân bằng.' : 'không thiếu — ngũ hành khá đầy đủ, hãy duy trì lối sống điều độ.'}</p><p class="small muted">Theo quan niệm Đông y cổ, chỉ để tham khảo, không thay thế việc khám bệnh.</p>`)}
       </section>${disclaimer('Bát tự tính theo giờ Việt Nam (UTC+7), tháng theo tiết khí, ngày đổi từ 23h.')}</section>`;
   }
   return 'Bát tự';

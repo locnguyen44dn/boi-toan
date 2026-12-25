@@ -11,12 +11,11 @@ function compass(cp) {
     const a0 = (i * 45 - 22.5) * Math.PI / 180, a1 = (i * 45 + 22.5) * Math.PI / 180;
     const [x0, y0] = pt(a0, R), [x1, y1] = pt(a1, R), [x2, y2] = pt(a1, r), [x3, y3] = pt(a0, r);
     const col = info.tot ? 'var(--tot)' : 'var(--xau)';
-    const [lx, ly] = pt(i * 45 * Math.PI / 180, (R + r) / 2 + 6);
-    const [dx, dy] = pt(i * 45 * Math.PI / 180, (R + r) / 2 - 12);
+    const [cx2, cy2] = pt(i * 45 * Math.PI / 180, (R + r) / 2 + 4);
     return `<g><path class="compass__sector" data-h="${esc(h)}" d="M${x0} ${y0}A${R} ${R} 0 0 1 ${x1} ${y1}L${x2} ${y2}A${r} ${r} 0 0 0 ${x3} ${y3}Z"
-        fill="${col}" fill-opacity="${0.25 + RANK[info.ten] * 0.55}" tabindex="0" role="button" aria-label="${esc(h)}: ${esc(info.ten)}, ${info.tot ? 'tốt' : 'xấu'}"></path>
-      <text class="compass__dir" x="${dx}" y="${dy}">${esc(h)}</text>
-      <text class="compass__label" x="${lx}" y="${ly}">${info.tot ? '✓' : '✕'} ${esc(info.ten)}</text></g>`;
+        fill="${col}" fill-opacity="${0.18 + RANK[info.ten] * 0.32}" tabindex="0" role="button" aria-label="${esc(h)}: ${esc(info.ten)}, ${info.tot ? 'tốt' : 'xấu'}"></path>
+      <text class="compass__dir" x="${cx2}" y="${cy2 - 4}">${esc(h)}</text>
+      <text class="compass__label" x="${cx2}" y="${cy2 + 12}">${info.tot ? '✓' : '✕'} ${esc(info.ten)}</text></g>`;
   }).join('');
   return `<svg class="compass" viewBox="0 0 300 300" role="img" aria-labelledby="cpT"><title id="cpT">La bàn 8 hướng của cung ${esc(cp.ten)}</title>
     ${sectors}<circle cx="${cx}" cy="${cy}" r="${r - 4}" fill="var(--surface-2)" stroke="var(--gold)" stroke-width="2"/>
@@ -55,12 +54,12 @@ export function render(main) {
         <li>🛏️ <b>Giường ngủ:</b> đầu giường hướng ${get('Thiên Y')} hoặc ${get('Diên Niên')}</li>
         <li>🍳 <b>Bếp:</b> đặt ở khu vực xấu (vd ${get('Tuyệt Mệnh')}), miệng bếp quay về ${get('Thiên Y')} hoặc ${get('Sinh Khí')}</li>
         <li>🙏 <b>Bàn thờ:</b> quay mặt về ${get('Phục Vị')} hoặc ${get('Diên Niên')}</li>
-        <li>🚿 <b>Nhà vệ sinh, kho:</b> đặt ở ${get('Họa Hại')} hoặc ${get('Lục Sát')}</li></ul></section>
+        <li>🚿 <b>Nhà vệ sinh, kho:</b> đặt ở một hướng xấu, tốt nhất ${get('Tuyệt Mệnh')} (Tuyệt Mệnh) hoặc ${get('Ngũ Quỷ')} (Ngũ Quỷ) — “lấy hung trấn hung”</li></ul></section>
       <section class="card"><h3 class="card__title">Hợp với bạn</h3>
         <p><b>Màu tương sinh</b> (${mh.hanhSinh} sinh ${na.hanhTen}): ${sw(infoSinh.mau, infoSinh.mauHex)}</p>
         <p><b>Màu bản mệnh</b>: ${sw(info.mau, info.mauHex)}</p>
         <p><b>Nên hạn chế</b> (${mh.hanhKhac} khắc ${na.hanhTen}): ${sw(HANH_INFO[HANH.indexOf(mh.hanhKhac)].mau, HANH_INFO[HANH.indexOf(mh.hanhKhac)].mauHex)}</p>
-        <p><b>Con số may mắn:</b> ${[...infoSinh.so, ...info.so].join(', ')}</p>
+        <p><b>Con số may mắn</b> (theo Lạc Thư – cửu cung): ${[...infoSinh.so, ...info.so].join(', ')}</p>
         <p><b>Vật phẩm:</b> ${esc(info.vat)}; ${esc(infoSinh.vat.toLowerCase())}.</p>
         <p class="small muted">Người mệnh ${na.hanhTen} thường ${esc(info.tinhCach)}.</p></section>
       ${disclaimer('Phong thủy Bát trạch theo cung phi; màu sắc theo ngũ hành nạp âm.')}</section>`;

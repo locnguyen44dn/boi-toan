@@ -7,6 +7,12 @@ import { lapLaSo, viTriTuVi } from '../js/engine/tuvi.js';
 import { cungPhi, cungPhiHop, napAm, BAT_TRACH, QUAI } from '../js/engine/nguhanh.js';
 import { phanTich, soChuDao, boDau } from '../js/engine/thanso.js';
 import { xemHop } from '../js/engine/tinhduyen.js';
+import { danhGiaViec } from '../js/engine/calendar.js';
+import { lapLaSoTuDuong, MIEU_HAM } from '../js/engine/tuvi.js';
+import { mauHop } from '../js/engine/nguhanh.js';
+// disclaimer nằm trong ui.js (dùng DOM khi chạy) — đọc nguồn để kiểm câu miễn trừ
+import { readFileSync } from 'node:fs';
+const disclaimer = () => readFileSync(new URL('../js/ui.js', import.meta.url), 'utf8').match(/export const disclaimer[^\n]+/)[0];
 
 let pass = 0, fail = 0;
 const eq = (id, got, exp) => {
@@ -123,6 +129,29 @@ eq('N03', ns('Lê Minh Đức', 4, 7, 2002), [6, 8, 8, 9, 4, 3]);
 eq('N04', ns('Phạm Ngọc Yến', 9, 9, 1999), [1, 4, 1, 3, 9, 1]);
 eq('N05', [soChuDao(7, 7, 1981).so, soChuDao(25, 11, 1982).so, soChuDao(5, 11, 1986).so], [6, 2, 22]);
 eq('N06', boDau('Đặng Thùy Dương').toUpperCase().replace(/[^A-Z]/g, ''), 'DANGTHUYDUONG');
+
+// Ca bổ sung X01–X16 (docs/tham-dinh.md)
+eq('X01', ['Thiên Mã', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Thái Tuế'].map(s => pos(v1, s)), ['Dần', 'Dậu', 'Mão', 'Dậu', 'Tý']);
+const HOA4 = ['Hóa Lộc', 'Hóa Quyền', 'Hóa Khoa', 'Hóa Kỵ'];
+const hoaPos = ls => { const m = Object.fromEntries(ls.cung.flatMap(c => c.hoa.map(h => [h.ten, L.CHI[c.chi]]))); return Object.fromEntries(HOA4.map(k => [k, m[k]])); };
+eq('X02', [...['Thiên Mã', 'Đào Hoa', 'Hồng Loan', 'Thiên Hỷ', 'Thiên Khôi', 'Thiên Việt'].map(s => pos(v3, s)), hoaPos(v3)],
+  ['Thân', 'Mão', 'Dậu', 'Mão', 'Ngọ', 'Dần', { 'Hóa Lộc': 'Hợi', 'Hóa Quyền': 'Tuất', 'Hóa Khoa': 'Mão', 'Hóa Kỵ': 'Dậu' }]);
+eq('X03', Object.values(MIEU_HAM).every(v => [...v].length === 12), true);
+const x4 = lapLaSoTuDuong({ d: 16, m: 2, y: 2026, h: 23, mi: 30, nam: true });
+eq('X04', [x4.lunarDay, x4.lunarMonth, x4.lunarYear, x4.namCanChi, x4.hourChi], [1, 1, 2026, 'Bính Ngọ', 0]);
+const dv = (d, m, y, h, mi, nam) => { const b = lapBatTu({ d, m, y, h, mi, nam }); return [b.thuan, b.tuoiKhoi, ...b.daiVan.slice(0, 3).map(x => x.ten)]; };
+eq('X05', dv(15, 5, 1990, 10, 30, true), [true, 7, 'Nhâm Ngọ', 'Quý Mùi', 'Giáp Thân']);
+eq('X06', dv(15, 5, 1990, 10, 30, false), [false, 3, 'Canh Thìn', 'Kỷ Mão', 'Mậu Dần']);
+eq('X07', dv(3, 2, 1995, 14, 0, false).slice(0, 3), [false, 9, 'Bính Tý']);
+eq('X08', dv(4, 2, 1995, 20, 0, true).slice(0, 3), [false, 1, 'Đinh Sửu']);
+eq('X09', !!lapBatTu({ d: 4, m: 2, y: 2026, h: 3, mi: 0, nam: true }).satTiet, true);
+eq('X10', [cc('17/2/2026').muc !== 'tot', cc('1/3/2026').muc !== 'tot', danhGiaViec(cc('17/2/2026'), 'cuoi-hoi', 6).muc !== 'tot'], [true, true, true]);
+eq('X11', danhGiaViec(cc('24/2/2026'), 'cuoi-hoi').ly.some(l => l.includes('Sát Chủ Âm')), false);
+eq('X12', [cc('25/12/2026').xung, cc('1/1/2024').xung], [['Kỷ Mão', 'Đinh Mão'], ['Canh Ngọ', 'Mậu Ngọ']]);
+eq('X13', [cc('16/2/2026').le, L.lunarToSolar(10, 3, 2026) && cc(L.lunarToSolar(10, 3, 2026).join('/')).le.includes('Giỗ Tổ Hùng Vương')], [['Giao thừa'], true]);
+eq('X14', [2017, 2020, 2023, 2025, 2026, 2028, 2033].map(y => L.leapMonthOf(y)), [6, 4, 2, 6, 0, 5, 11]);
+eq('X15', [mauHop(3).tuongSinh, mauHop(3).ky], [['Vàng', 'Nâu đất'], ['Đỏ', 'Hồng', 'Tím']]);
+eq('X16', disclaimer().includes('tham khảo – giải trí'), true);
 
 console.log(`\n${pass} đạt, ${fail} lỗi`);
 process.exit(fail ? 1 : 0);

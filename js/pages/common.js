@@ -43,7 +43,7 @@ export function heroCard(info, { home = false } = {}) {
     ${meter(info.diem)}
     <div style="text-align:left;margin-top:16px">
       <div class="eyebrow">Giờ hoàng đạo</div>
-      <div class="chips" style="margin-top:6px">${gioChips}</div>
+      <div class="chips chips--wrap" style="margin-top:6px">${gioChips}</div>
       <ul class="list-nen"><li><b>Nên:</b> ${esc(info.truc.nen)}</li></ul>
       <ul class="list-ky"><li><b>Kỵ:</b> ${esc(info.truc.ky)}</li></ul>
       ${info.ky.length ? `<ul class="list-ky">${info.ky.map(k => `<li>Phạm ngày <b>${esc(k.ten)}</b></li>`).join('')}</ul>` : ''}

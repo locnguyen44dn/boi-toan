@@ -1,5 +1,5 @@
 // Service worker: ưu tiên mạng, rơi về bộ nhớ đệm khi offline. Đổi CACHE mỗi lần phát hành.
-const CACHE = 'huyen-co-v1';
+const CACHE = 'huyen-co-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {

@@ -71,6 +71,18 @@ export function sunLongitudeRad(jdn) {
   return L;
 }
 export function sunLongitudeDeg(jdn) { return sunLongitudeRad(jdn) * 180 / PI; }
+// Kinh độ biểu kiến (độ) tại jdUT: + ΔT, hiệu chỉnh quang sai & chương động (Meeus 25.8).
+// Chỉ dùng cho tiết khí / Bát tự — thuật toán âm lịch HNĐ giữ nguyên công thức gốc.
+export function sunApparentDeg(jdUT) {
+  const y = 2000 + (jdUT - 2451545) / 365.25;
+  const t = (y - 2000) / 100;
+  const dT = y > 1950 && y < 2150 ? 62.92 + 32.217 * t + 55.89 * t * t : 32 * ((y - 1820) / 100) ** 2 - 20; // giây
+  const jde = jdUT + dT / 86400;
+  const T = (jde - 2451545) / 36525;
+  const om = (125.04 - 1934.136 * T) * PI / 180;
+  const v = sunLongitudeDeg(jde) - 0.00569 - 0.00478 * Math.sin(om);
+  return ((v % 360) + 360) % 360;
+}
 
 // Phần (0..11) kinh độ mặt trời lúc 0h giờ địa phương của ngày dayNumber
 function sunSector12(dayNumber, tz) {
@@ -175,7 +187,7 @@ export const weekday = jd => (jd + 1) % 7;
 
 // Tiết khí đang hiệu lực vào cuối ngày jd (24h giờ VN)
 export function tietKhiOfDay(jd, tz = TZ) {
-  return Math.floor(sunLongitudeRad(jd + 0.5 - tz / 24) / PI * 12);
+  return Math.floor(sunApparentDeg(jd + 0.5 - tz / 24) / 15);
 }
 // Ngày jd có phải ngày giao tiết khí (tiết khí bắt đầu trong ngày)?
 export function tietKhiStarts(jd, tz = TZ) {
@@ -183,7 +195,7 @@ export function tietKhiStarts(jd, tz = TZ) {
 }
 // Chi của tháng tiết khí (Dần bắt đầu từ Lập xuân 315°) tại thời điểm jdUT
 export function tietMonthChiAt(jdUT) {
-  const deg = sunLongitudeDeg(jdUT);
+  const deg = sunApparentDeg(jdUT);
   const idx = Math.floor((((deg - 315) % 360) + 360) % 360 / 30); // 0 = tháng Dần
   return (idx + 2) % 12;
 }
@@ -193,15 +205,15 @@ export function findSunLongitude(deg, jdStart) {
   let lo = jdStart, hi = jdStart + 370;
   const norm = x => ((x - deg) % 360 + 540) % 360 - 180;
   // dò từng ngày rồi chia đôi
-  let prev = norm(sunLongitudeDeg(lo));
+  let prev = norm(sunApparentDeg(lo));
   for (let t = lo + 1; t <= hi; t++) {
-    const cur = norm(sunLongitudeDeg(t));
+    const cur = norm(sunApparentDeg(t));
     if (prev < 0 && cur >= 0) { lo = t - 1; hi = t; break; }
     prev = cur;
   }
   for (let i = 0; i < 40; i++) {
     const mid = (lo + hi) / 2;
-    if (norm(sunLongitudeDeg(mid)) < 0) lo = mid; else hi = mid;
+    if (norm(sunApparentDeg(mid)) < 0) lo = mid; else hi = mid;
   }
   return (lo + hi) / 2;
 }

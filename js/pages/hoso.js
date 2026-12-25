@@ -32,7 +32,7 @@ export function render(main, r) {
         <div class="profile__info"><div class="profile__name">${esc(p.ten || 'Không tên')} ${isDef ? '<span class="tag tag--tot">Mặc định</span>' : ''}</div>
           <div class="muted small">${esc(L.l1.split(' · ')[1])} · ${esc(L.l2)}<br>${esc(L.l3)} · ${canChiName(yearCan(p.lunar.year), yearChi(p.lunar.year))} · ${esc(na.ten)}</div>
           <div class="profile__actions"><button class="btn btn--ghost" data-edit="${esc(p.id)}">Sửa</button>
-            ${isDef ? '' : `<button class="btn btn--ghost" data-def="${esc(p.id)}">☆ Đặt mặc định</button>`}
+            ${isDef ? '' : `<button class="btn btn--ghost" data-def="${esc(p.id)}">☆ Mặc định</button>`}
             <button class="btn btn--danger" data-del="${esc(p.id)}">Xoá</button></div></div></div>`;
     }).join('');
     $$('[data-def]', list).forEach(b => b.onclick = () => { store.setDefault(b.dataset.def); draw(); refreshAvatar(); toast('Đã đặt làm mặc định'); });
@@ -43,14 +43,8 @@ export function render(main, r) {
     openSheet(p ? `Sửa: ${p.ten || 'hồ sơ'}` : 'Thêm người', '<div id="sf"></div>', {
       onMount: body => {
         const host = $('#sf', body);
-        const f = pform(host, { label: p ? 'Thông tin' : 'Người mới', autoSelect: false, initialId: p?.id, submitLabel: 'Lưu',
+        const f = pform(host, { label: p ? 'Thông tin' : 'Người mới', autoSelect: false, initialId: p?.id, submitLabel: 'Lưu', chips: false, card: false, mode: p ? 'edit' : 'new',
           onResult: (person, ev) => { if (ev?.submitted) { closeSheet(); draw(); refreshAvatar(); } } });
-        if (p) $('[data-act=edit]', host)?.click();
-        else $('[data-pid=new]', host)?.click();
-        // trong sheet chỉ cần form, ẩn hàng chip
-        const chips = $('.pform__profiles', host); if (chips) chips.hidden = true;
-        const obs = new MutationObserver(() => { const c = $('.pform__profiles', host); if (c) c.hidden = true; });
-        obs.observe(host, { childList: true, subtree: true });
         void f;
       },
     });

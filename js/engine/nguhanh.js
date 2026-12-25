@@ -87,7 +87,7 @@ export const DU_NIEN_NGHIA = {
   'Họa Hại': 'Dễ thị phi, thất bại nhỏ — nên đặt nhà vệ sinh, kho.',
   'Ngũ Quỷ': 'Dễ mất mát, cãi vã — tránh đặt cửa chính, phòng ngủ.',
   'Lục Sát': 'Ảnh hưởng tình cảm, kiện tụng — tránh đặt giường, bàn làm việc.',
-  'Tuyệt Mệnh': 'Xấu nhất: hao tổn sức khoẻ, tài lộc — tuyệt đối tránh hướng cửa, giường.',
+  'Tuyệt Mệnh': 'Hướng kém nhất — nên tránh đặt cửa chính, giường ngủ; có thể đặt nhà vệ sinh, kho.',
 };
 // [Sinh Khí, Thiên Y, Diên Niên, Phục Vị, Họa Hại, Ngũ Quỷ, Lục Sát, Tuyệt Mệnh]
 export const BAT_TRACH = {
