@@ -40,6 +40,7 @@ const ROUTES = (process.env.ROUTES || '#/,#/lich,#/ngay/2026-12-25,#/tu-vi,#/bat
   await sleep(800);
   const withProfile = process.env.NOPROFILE ? '' : `localStorage.setItem('hc.profiles', JSON.stringify(${JSON.stringify([PROFILE, PROFILE2])}));localStorage.setItem('hc.default','pqa');`;
   await ev(`localStorage.clear();${withProfile}localStorage.setItem('hc.theme','${theme}');`);
+  await send('Page.reload'); await sleep(800);
   const report = [];
   for (const r of ROUTES) {
     await send('Page.navigate', { url: base + r });
