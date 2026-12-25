@@ -3,7 +3,9 @@ import * as store from '../store.js';
 import { CHI, solarToLunar, jdFromDate, jdToDate, hourToChi } from '../engine/lunar.js';
 import { lapLaSoTuDuong, MH_TEN } from '../engine/tuvi.js';
 import { quanHe, HANH } from '../engine/nguhanh.js';
-import { CUNG_NGHIA, SAO, PHU_TINH, HOA_NGHIA, MH_NGHIA } from '../data/tuvi.js';
+import { CUNG_NGHIA, SAO, PHU_TINH, HOA_NGHIA, MH_NGHIA, KHONG_VONG } from '../data/tuvi.js';
+
+const kvList = c => ['tuan', 'triet'].filter(k => c[k]).map(k => KHONG_VONG[k][0]);
 
 // vị trí lưới 4×4: [hàng, cột] theo địa chi
 const POS = { 5: [1, 1], 6: [1, 2], 7: [1, 3], 8: [1, 4], 9: [2, 4], 10: [3, 4], 11: [4, 4], 0: [4, 3], 1: [4, 2], 2: [4, 1], 3: [3, 1], 4: [2, 1] };
@@ -33,16 +35,17 @@ export function render(main) {
         : `<div class="laso__chinh muted" style="font-weight:500">Vô chính diệu</div>`;
       const hoa = c.hoa.map(h => h.ten.replace('Hóa ', '')).join(' · ');
       return `<button type="button" class="laso__cung${c.chi === ls.menh ? ' is-menh' : ''}" data-chi="${c.chi}" style="grid-row:${r};grid-column:${col}"
-          aria-label="Cung ${c.ten} tại ${c.chiTen}${c.than ? ', Thân cư' : ''}: ${c.chinh.map(s => s.ten).join(', ') || 'vô chính diệu'}">
+          aria-label="Cung ${c.ten} tại ${c.chiTen}${c.than ? ', Thân cư' : ''}: ${c.chinh.map(s => s.ten).join(', ') || 'vô chính diệu'}${kvList(c).length ? ', gặp ' + kvList(c).join(' và ') : ''}">
         <span class="laso__ten">${c.ten}${c.chi === ls.menh ? ' ★' : ''}${c.than ? ' (Thân)' : ''}</span>
         <span class="laso__chi"><span>${c.canChi}</span><span>${c.daiHan}</span></span>
         ${chinh}${hoa ? `<div class="laso__hoa">Hóa ${hoa}</div>` : ''}
-        <div class="laso__phu">${c.phu.join(', ')}</div></button>`;
+        <div class="laso__phu">${c.phu.join(', ')}</div>${kvList(c).length ? `<div class="laso__kv">${kvList(c).map(t => `<span>${t}</span>`).join('')}</div>` : ''}</button>`;
     }).join('');
     const center = `<div class="laso__center" style="grid-row:2/4;grid-column:2/4"><b>${esc(p.ten || 'Đương số')}</b>
       <span>${ls.amDuong} · Năm ${ls.namCanChi}</span>
       <span>${lunarText(lu)} âm · ${CHI[ls.hourChi]}</span>
-      <span>Bản mệnh: ${ls.banMenh.ten}</span><span>${ls.cuc}</span><span>Thân cư ${ls.thanCu}</span></div>`;
+      <span>Bản mệnh: ${ls.banMenh.ten}</span><span>${ls.cuc}</span><span>Thân cư ${ls.thanCu}</span>
+      <span class="laso__kvtxt">${ls.tuanTrietTrung ? `Tuần, Triệt cùng ở ${CHI[ls.tuan[0]]}–${CHI[ls.tuan[1]]}` : `Tuần ${CHI[ls.tuan[0]]}–${CHI[ls.tuan[1]]} · Triệt ${CHI[ls.triet[0]]}–${CHI[ls.triet[1]]}`}</span></div>`;
     const menh = ls.cung[ls.menh];
     const qhCuc = quanHe(['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'].indexOf(ls.cucHanh), ls.banMenh.hanh);
     const cucMenh = { sinh: ['tot', 'Cục sinh Mệnh — được hỗ trợ, thuận lợi'], duocSinh: ['tb', 'Mệnh sinh Cục — phải tự nỗ lực nhiều'], binh: ['tot', 'Cục và Mệnh đồng hành — hài hoà'], khac: ['xau', 'Cục khắc Mệnh — nhiều thử thách để rèn luyện'], biKhac: ['tb', 'Mệnh khắc Cục — vất vả nhưng làm chủ được'] }[qhCuc];
@@ -52,7 +55,7 @@ export function render(main) {
         <div class="seg" role="radiogroup" aria-label="Kiểu hiển thị">
           <label class="seg__opt"><input type="radio" name="tvv" value="luoi"${view === 'luoi' ? ' checked' : ''}><span>Lưới</span></label>
           <label class="seg__opt"><input type="radio" name="tvv" value="ds"${view === 'ds' ? ' checked' : ''}><span>Danh sách</span></label></div></div>
-      <div id="lasoWrap">${view === 'luoi' ? `<div class="laso" role="group" aria-label="Lá số 12 cung">${cells}${center}</div><p class="laso__legend">Độ sáng sao: <b>M</b> miếu · <b>V</b> vượng · <b>Đ</b> đắc · <b>B</b> bình · <b>H</b> hãm</p><p class="muted small">Chạm vào một cung để xem chi tiết. Số góc phải là tuổi (tuổi âm) bắt đầu đại hạn 10 năm.</p>` : byName.map(c => cungCard(c, ls)).join('')}</div>
+      <div id="lasoWrap">${view === 'luoi' ? `<div class="laso" role="group" aria-label="Lá số 12 cung">${cells}${center}</div><p class="laso__legend">Độ sáng sao: <b>M</b> miếu · <b>V</b> vượng · <b>Đ</b> đắc · <b>B</b> bình · <b>H</b> hãm · <span class="laso__kv laso__kv--inline"><span>Tuần</span><span>Triệt</span></span> không vong, làm giảm tác dụng sao trong cung</p><p class="muted small">Chạm vào một cung để xem chi tiết. Số góc phải là tuổi (tuổi âm) bắt đầu đại hạn 10 năm.</p>` : byName.map(c => cungCard(c, ls)).join('')}</div>
       <section class="section"><h2 class="section__title">Tổng quan</h2>
       <div class="card"><div class="card__head"><div><div class="eyebrow">Cung Mệnh tại ${menh.chiTen}</div>
         <h3 class="card__title">${menh.chinh.length ? menh.chinh.map(s => s.ten).join(' – ') : 'Vô chính diệu'}</h3></div></div>
@@ -66,6 +69,7 @@ export function render(main) {
   }
   return 'Tử vi';
 }
+const trungText = ls => `Năm sinh này Tuần và Triệt cùng đóng ở cặp cung ${CHI[ls.tuan[0]]}–${CHI[ls.tuan[1]]}. Các sách luận khác nhau: có sách cho rằng hai sao hoá giải bớt cho nhau, có sách cho rằng tác động kéo dài cả tiền vận lẫn hậu vận. Nên xem như hai cung này chịu ảnh hưởng không vong rõ hơn.`;
 const hk = h => ({ 'Mộc': 'moc', 'Hỏa': 'hoa', 'Thổ': 'tho', 'Kim': 'kim', 'Thủy': 'thuy' })[h];
 
 function luanCung(c, ls) {
@@ -76,6 +80,11 @@ function luanCung(c, ls) {
   if (tot.length) parts.push(`<p>${tag('tot', 'Cát tinh')} ${tot.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
   if (xau.length) parts.push(`<p>${tag('xau', 'Sát tinh')} ${xau.map(s => `${s} (${PHU_TINH[s][1].toLowerCase()})`).join(', ')}</p>`);
   c.hoa.forEach(h => parts.push(`<p>${tag(HOA_NGHIA[h.ten][0], h.ten)} ${h.sao} — ${HOA_NGHIA[h.ten][1]}.</p>`));
+  ['tuan', 'triet'].filter(k => c[k]).forEach(k => parts.push(`<p>${tag('tb', KHONG_VONG[k][1])} ${KHONG_VONG[k][2]}</p>`));
+  if (c.tuan && c.triet) parts.push(`<p class="small">${trungText(ls)}</p>`);
+  if ((c.tuan || c.triet) && c.voChinhDieu) parts.push(`<p class="small">${c.chi === ls.menh || c.than
+    ? 'Cung vô chính diệu gặp Tuần/Triệt: theo sách xưa đây lại là điểm cộng, giúp cung vững vàng hơn như có chính tinh.'
+    : 'Cung vô chính diệu gặp Tuần/Triệt thì ảnh hưởng xấu của cung thường giảm bớt.'}</p>`);
   parts.push(`<p class="small muted">Vòng Tràng sinh: ${c.trangSinh} · Đại hạn từ ${c.daiHan} tuổi (tuổi âm).</p>`);
   return parts.join('');
 }
@@ -95,7 +104,7 @@ function showCung(chi, ls, res) {
   const c = ls.cung[chi];
   const tam = [chi, md(chi + 4), md(chi + 8), md(chi + 6)];
   $$('.laso__cung', res).forEach(b => { const z = +b.dataset.chi; b.classList.toggle('is-active', z === chi); b.classList.toggle('is-tam-hop', z !== chi && tam.includes(z)); });
-  setSheet(`Cung ${c.ten} — ${c.chiTen}`, `<p class="muted">${c.canChi} · ${c.chinh.length} chính tinh · đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi</p>
+  setSheet(`Cung ${c.ten} — ${c.chiTen}`, `<p class="muted">${c.canChi} · ${c.chinh.length} chính tinh · đại hạn ${c.daiHan}–${c.daiHan + 9} tuổi${kvList(c).length ? ' · gặp ' + kvList(c).join(', ') : ''}</p>
     <div class="tags" style="margin:8px 0">${c.chinh.map(s => tag(mhMuc(s.mh), `${s.ten} · ${MH_TEN[s.mh]}`)).join('')}</div>${luanCung(c, ls)}
     ${c.phu.length ? `<p class="small"><b>Phụ tinh:</b> ${c.phu.join(', ')}</p>` : ''}
     <p class="small muted">Tam phương tứ chính: ${tam.slice(1).map(z => ls.cung[z].ten).join(', ')} (viền vàng trên lá số).</p>

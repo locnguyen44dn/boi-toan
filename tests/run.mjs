@@ -94,6 +94,19 @@ eq('V02', [L.CHI[v2.menh], v2.cung[v2.menh].canChi, L.CHI[v2.than], v2.cuc, ...[
 const v3 = lapLaSo({ lunarDay: 21, lunarMonth: 4, lunarYear: 1990, hourChi: 5, nam: false });
 eq('V03', [L.CHI[v3.menh], v3.cung[v3.menh].canChi, L.CHI[v3.than], v3.cuc, ...['Tử Vi', 'Thiên Phủ', 'Thiên Cơ', 'Thái Dương', 'Vũ Khúc', 'Thiên Đồng', 'Liêm Trinh', 'Thái Âm', 'Tham Lang', 'Cự Môn', 'Thiên Tướng', 'Thiên Lương', 'Thất Sát', 'Phá Quân'].map(s => pos(v3, s)), v3.cung[0].daiHan, v3.cung[11].daiHan],
   ['Tý', 'Mậu Tý', 'Tuất', 'Hỏa lục cục', 'Dần', 'Dần', 'Sửu', 'Hợi', 'Tuất', 'Dậu', 'Ngọ', 'Mão', 'Thìn', 'Tỵ', 'Ngọ', 'Mùi', 'Thân', 'Tý', 6, 16]);
+// V06 Tuần/Triệt (quy-tac §9.2, ca 19)
+const tt = ls => [ls.tuan, ls.triet].map(x => x.map(z => L.CHI[z]).join('-'));
+eq('V06 Tuần/Triệt Giáp Tý', tt(v1), ['Tuất-Hợi', 'Thân-Dậu']);
+eq('V06 Tuần/Triệt Quý Dậu', tt(v2), ['Tuất-Hợi', 'Tý-Sửu']);
+eq('V06 Tuần/Triệt Canh Ngọ', tt(v3), ['Tuất-Hợi', 'Ngọ-Mùi']);
+const v6 = lapLaSo({ lunarDay: 1, lunarMonth: 1, lunarYear: 1994, hourChi: 0, nam: true });
+eq('V06 Tuần/Triệt trùng Giáp Tuất', [...tt(v6), v6.tuanTrietTrung, v1.tuanTrietTrung], ['Thân-Dậu', 'Thân-Dậu', true, false]);
+eq('V06 số năm trùng / 60', Array.from({ length: 60 }, (_, i) => lapLaSo({ lunarDay: 1, lunarMonth: 1, lunarYear: 1984 + i, hourChi: 0, nam: true }).tuanTrietTrung).filter(Boolean).length, 10);
+eq('V06 Tuần/Triệt 60 năm', (() => { const ok = []; for (let y = 1984; y < 2044; y++) { const ls = lapLaSo({ lunarDay: 1, lunarMonth: 1, lunarYear: y, hourChi: 0, nam: true });
+  const c = (y + 6) % 10, z = (y + 8) % 12, dau = ((z - c) % 12 + 12) % 12; // chi đầu tuần Giáp
+  const expTuan = [(dau + 10) % 12, (dau + 11) % 12], expTriet = { 0: [8, 9], 1: [6, 7], 2: [4, 5], 3: [2, 3], 4: [0, 1] }[c % 5];
+  ok.push(String(ls.tuan) === String(expTuan) && String(ls.triet) === String(expTriet) && ls.cung.filter(x => x.tuan).length === 2 && ls.cung.filter(x => x.triet).length === 2); }
+  return ok.every(Boolean); })(), true);
 // V05 bất biến
 let okV5 = true;
 for (let m = 1; m <= 12; m++) for (let h = 0; h < 12; h++) {

@@ -42,7 +42,7 @@ Toàn bộ phần **tính toán** (vị trí sao, miếu hãm, đại hạn, đ�
 | Tam phương tứ chính | chi, +4, +8, +6 | Đúng | ✅ | |
 | Ngũ hành 14 sao (`data/tuvi.js`) | Tử Vi Thổ, Cơ Mộc, Dương Hỏa, Vũ Kim, Đồng Thủy, Liêm Hỏa, Phủ Thổ, Âm Thủy, Tham Thủy, Cự Thủy, Tướng Thủy, Lương Mộc, Sát Kim, Phá Thủy | Hệ VN | ✅ | (Hệ TQ: Tham Mộc, Lương Thổ, Sát Hỏa — không cần đổi) |
 | Diễn giải sao/cung | Tích cực, có lời khuyên, không phán | | ✅ | Khôi "quý nhân nam", Việt "quý nhân nữ" là cách hiểu dân gian ⚠️. Chính xác hơn: Khôi = quý nhân dương (ban ngày), Việt = quý nhân âm |
-| Tuần/Triệt | Chưa an | §9.2 ghi là tùy chọn | ⚠️ | Nên bổ sung ở phiên bản sau (người dùng VN hay hỏi) |
+| Tuần/Triệt | Đã an (v1.2.0, test V06) | §9.2 | ✅ | Chuyên gia thẩm định lại: ĐẠT |
 
 ### 2. `js/engine/battu.js` (đại vận, hỷ dụng)
 | Hạng mục | Kết quả app | Đúng theo quy tắc | Trạng thái | Ghi chú / cách sửa |

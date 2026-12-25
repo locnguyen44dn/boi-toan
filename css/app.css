@@ -301,6 +301,10 @@ details[open] > summary::before { transform: rotate(90deg); }
 .laso__star { white-space: nowrap; }
 .laso__legend { font-size: var(--fs-14); color: var(--text-2); margin-top: var(--s-2); }
 .laso__phu { font-size: 11px; color: var(--text-2); line-height: 1.25; display: none; }
+.laso__kv { margin-top: auto; padding-top: 2px; display: flex; gap: 3px; flex-wrap: wrap; }
+.laso__kv span { font-size: 11px; font-weight: 700; line-height: 1; padding: 2px 4px; border-radius: 3px; background: var(--text); color: var(--surface); }
+.laso__kv--inline { display: inline-flex; margin: 0; vertical-align: 1px; }
+.laso__kvtxt { font-size: var(--fs-12, 12px); color: var(--text-2); }
 .laso__hoa { font-size: 11px; color: var(--son); font-weight: 600; line-height: 1.25; }
 .laso__cung.is-menh { box-shadow: inset 0 0 0 2px var(--gold); }
 .laso__cung.is-tam-hop { box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--gold) 45%, transparent); }

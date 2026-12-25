@@ -44,6 +44,11 @@ export const HOA_NGHIA = {
   'Hóa Lộc': ['tot', 'thêm tài lộc, thuận lợi'], 'Hóa Quyền': ['tot', 'thêm quyền uy, chủ động'],
   'Hóa Khoa': ['tot', 'thêm danh tiếng, học vấn'], 'Hóa Kỵ': ['xau', 'dễ vướng bận, cần cẩn trọng'],
 };
+// Tuần, Triệt (không vong) — theo quan niệm phổ biến
+export const KHONG_VONG = {
+  tuan: ['Tuần', 'Tuần Trung Không Vong', 'Làm giảm tác dụng của các sao trong cung: sao tốt bớt tốt, sao xấu bớt xấu. Tác động nhẹ hơn Triệt, thường rõ hơn ở hậu vận (sau khoảng 30 tuổi).'],
+  triet: ['Triệt', 'Triệt Lộ Không Vong', 'Như bị chặn lại: sao tốt khó phát huy, sao xấu được hoá giải bớt. Tác động mạnh ở tiền vận (trước khoảng 30 tuổi), về sau nhẹ dần.'],
+};
 export const MH_NGHIA = {
   M: 'miếu — sao ở vị trí đẹp nhất, phát huy trọn vẹn',
   V: 'vượng — sao mạnh, phát huy tốt',

@@ -8,7 +8,7 @@ Web tĩnh, JavaScript thuần (ES modules), không cần build, không cần má
 | Hôm nay `#/` | Ngày dương/âm, can chi, hoàng đạo/hắc đạo, trực, sao 28 tú, giờ hoàng đạo, việc nên/kỵ, điểm ngày; năm cá nhân & màu may mắn theo hồ sơ |
 | Lịch vạn sự `#/lich` | Lịch tháng (dương/âm, chấm tốt/xấu, lễ tết), Tìm ngày tốt theo việc + tuổi, đổi ngày âm ⇄ dương |
 | Chi tiết ngày `#/ngay/YYYY-MM-DD` | 12 giờ hoàng/hắc đạo, tiết khí, ngày kỵ (Tam nương, Nguyệt kỵ, Dương công, Sát chủ, Thọ tử), tuổi xung/hợp |
-| Tử vi `#/tu-vi` | Lá số 12 cung (14 chính tinh + phụ tinh, tứ hóa, tràng sinh, đại hạn), luận giải từng cung |
+| Tử vi `#/tu-vi` | Lá số 12 cung (14 chính tinh + phụ tinh, tứ hóa, Tuần, Triệt, tràng sinh, đại hạn), luận giải từng cung |
 | Bát tự `#/bat-tu` | Tứ trụ theo tiết khí, tàng can, thập thần, ngũ hành, thân vượng/nhược, hỷ dụng, đại vận |
 | Thần số học `#/than-so` | Số chủ đạo, linh hồn, nhân cách, sứ mệnh, ngày sinh, năm cá nhân, biểu đồ 3×3 + mũi tên |
 | Chỉ tay `#/chi-tay` | Trắc nghiệm 5 bước có hình minh hoạ, ảnh đối chiếu chỉ xem trên máy |

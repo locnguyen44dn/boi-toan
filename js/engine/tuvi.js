@@ -116,6 +116,12 @@ export function lapLaSo({ lunarDay, lunarMonth, lunarYear, hourChi, nam, ten = '
   // Đại hạn
   for (let i = 0; i < 12; i++) cung[md(thuan ? menh + i : menh - i)].daiHan = cucSo + i * 10;
 
+  // Tuần (Tuần Trung Không Vong): 2 chi trống của tuần giáp chứa năm sinh.
+  // Triệt (Triệt Lộ Không Vong): theo can năm — Giáp Kỷ Thân Dậu · Ất Canh Ngọ Mùi · Bính Tân Thìn Tỵ · Đinh Nhâm Dần Mão · Mậu Quý Tý Sửu.
+  const tuan = [md(yz - yc + 10), md(yz - yc + 11)];
+  const triet = [8 - 2 * (yc % 5), 9 - 2 * (yc % 5)];
+  cung.forEach(c => { c.tuan = tuan.includes(c.chi); c.triet = triet.includes(c.chi); });
+
   // Cung vô chính diệu mượn sao cung xung chiếu
   cung.forEach(c => { c.voChinhDieu = c.chinh.length === 0; c.muon = c.voChinhDieu ? cung[md(c.chi + 6)].chinh.map(s => s.ten) : []; });
 
@@ -124,7 +130,7 @@ export function lapLaSo({ lunarDay, lunarMonth, lunarYear, hourChi, nam, ten = '
     ten, nam, lunarDay, lunarMonth, lunarYear, hourChi,
     namCanChi: canChiName(yc, yz), amDuong: `${amDuong} ${nam ? 'Nam' : 'Nữ'}`, thuan,
     banMenh: napAm(yc, yz), cuc: cucTen, cucSo, cucHanh: HANH[na.hanh],
-    menh, than, thanCu: thanCung, cung,
+    menh, than, thanCu: thanCung, cung, tuan, triet, tuanTrietTrung: String(tuan) === String(triet),
   };
 }
 
