@@ -107,6 +107,7 @@ export function solarToLunar(dd, mm, yy, tz = TZ) {
   const k = Math.floor((dayNumber - 2415021.076998695) / 29.530588853);
   let monthStart = getNewMoonDay(k + 1, tz);
   if (monthStart > dayNumber) monthStart = getNewMoonDay(k, tz);
+  if (monthStart > dayNumber) monthStart = getNewMoonDay(k - 1, tz); // sóc sát nửa đêm: k ước lượng dư 1
   let a11 = getLunarMonth11(yy, tz);
   let b11 = a11;
   let lunarYear;

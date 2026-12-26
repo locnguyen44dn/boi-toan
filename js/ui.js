@@ -2,6 +2,7 @@
 import { CAN, CHI, GIO_KHOANG, canChiName, yearCan, yearChi, hourToChi, lunarToSolar, solarToLunar, leapMonthOf, pad } from './engine/lunar.js';
 import { MUC_TEN, mucDiem } from './engine/calendar.js';
 import { HANH_KEY, napAmNam } from './engine/nguhanh.js';
+import { canNoiSinh, doLech, tzNamAm, duongSangAm, amSangDuong, sinhChuan, MIEN } from './engine/muigio.js';
 import * as store from './store.js';
 
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -24,15 +25,24 @@ export const details = (summary, body, open = false) => `<details${open ? ' open
 export const fmtDate = (d, m, y) => `${pad(d)}/${pad(m)}/${y}`;
 export const isoDate = (d, m, y) => `${y}-${pad(m)}-${pad(d)}`;
 export const lunarText = l => `${l.day}/${l.month}${l.leap ? ' nhuận' : ''}`;
-export const gioText = p => p.h == null ? 'Không rõ giờ' : p.gioKieu === 'phut'
+export const gioText = p => {
+  if (p.h == null) return 'Không rõ giờ';
+  const s = sinhChuan(p);
+  if (!s.lech) return gioTextGoc(p);
+  return p.gioKieu === 'phut' ? `${pad(p.h)}:${pad(p.mi || 0)} đồng hồ cũ → giờ ${CHI[hourToChi(s.h)]}` : `Giờ ${CHI[hourToChi(p.h)]} theo đồng hồ cũ (lệch ${s.lech}′)`;
+};
+const gioTextGoc = p => p.gioKieu === 'phut'
   ? `${pad(p.h)}:${pad(p.mi || 0)} (giờ ${CHI[hourToChi(p.h)]})` : `Giờ ${CHI[hourToChi(p.h)]} (${GIO_KHOANG[hourToChi(p.h)]})`;
 export function personLines(p) {
   return {
     l1: `${p.ten || 'Chưa đặt tên'} · ${p.nam ? 'Nam' : 'Nữ'}`,
     l2: `${fmtDate(p.d, p.m, p.y)} dương · ${lunarText(p.lunar)} ${canChiName(yearCan(p.lunar.year), yearChi(p.lunar.year))} âm`,
-    l3: gioText(p),
+    l3: gioText(p) + (p.noiSinh ? ' · sinh ' + MIEN[p.noiSinh] : ''),
   };
 }
+// Ghi chú quy đổi giờ lịch sử (từ sinhChuan)
+export const ghiChuGio = (s, { am = false } = {}) => (am && s.amTruoc1945 ? `<div class="note note--info">📜 Ngày âm trước năm 1945 tính theo lịch Trung Hoa (múi +8); lịch triều Nguyễn có thể lệch 1 ngày ở đầu tháng.</div>` : '') + (s.ghiChu ? `<div class="note note--info">🕰️ ${esc(s.ghiChu)} Kết quả dưới đây đã tính theo giờ quy đổi.</div>` : '')
+  + (s.thieuNoiSinh ? `<div class="note">Bạn sinh trong giai đoạn 1954–1975, khi miền Nam dùng giờ khác (nhanh hơn 1 giờ từ 1960) và âm lịch khác (từ 1968). Hãy bấm “Sửa” và chọn <b>nơi sinh</b> để quy đổi chính xác; hiện đang tính theo giờ miền Bắc.</div>` : '');
 export const initial = p => (p.ten || '?').trim().split(/\s+/).pop()[0]?.toUpperCase() || '?';
 export const hanhColorVar = p => `var(--${HANH_KEY[napAmNam(p.lunar.year).hanh]})`;
 
@@ -179,6 +189,13 @@ export function pform(host, opts) {
         <label class="check" data-leap hidden><input type="checkbox" name="leap"${src.leap ? ' checked' : ''}> Tháng nhuận</label>
         <div class="row row--between"><div class="convert-line" aria-live="polite"></div><button type="button" class="link-btn" data-act="typed">Gõ ngày</button></div>
         <div class="field__error" id="${id}-date-e"></div></div>
+      <div class="field" data-f="noisinh" hidden><span class="field__label" id="${id}-nsi">Nơi sinh</span>
+        <div class="seg" role="radiogroup" aria-labelledby="${id}-nsi" aria-describedby="${id}-nsi-h">
+          <label class="seg__opt"><input type="radio" name="noiSinh" value="bac"${p?.noiSinh === 'bac' ? ' checked' : ''}><span>Miền Bắc</span></label>
+          <label class="seg__opt"><input type="radio" name="noiSinh" value="nam"${p?.noiSinh === 'nam' ? ' checked' : ''}><span>Miền Nam</span></label>
+        </div>
+        <p class="muted small" id="${id}-nsi-h" style="margin-top:6px">Giai đoạn 1954–1975 hai miền (ranh giới vĩ tuyến 17) dùng giờ và âm lịch khác nhau — cần để quy đổi giờ sinh đúng.</p>
+        <div class="field__error">✕ Hãy chọn nơi sinh.</div></div>
       ${o.need.gio ? `<div class="field"><span class="field__label" id="${id}-gs">Giờ sinh</span>
         <div class="seg" role="radiogroup" aria-labelledby="${id}-gs">
           <label class="seg__opt"><input type="radio" name="gk" value="canh"${gk === 'canh' ? ' checked' : ''}><span>Canh giờ</span></label>
@@ -188,6 +205,8 @@ export function pform(host, opts) {
         <div class="hours" data-g="canh" role="radiogroup" aria-label="Chọn canh giờ" style="margin-top:8px">${hoursHtml}</div>
         <div data-g="phut" style="margin-top:8px"><input class="field__input" type="time" name="time" aria-label="Giờ phút sinh" value="${p && p.gioKieu === 'phut' ? pad(p.h) + ':' + pad(p.mi) : ''}"><div class="convert-line" data-timechi></div></div>
         <div class="note" data-g="khong">Một số kết quả (Tử vi, trụ giờ Bát tự) sẽ kém chính xác khi không rõ giờ sinh.</div>
+        <div data-quydoi hidden style="margin-top:8px"><div class="convert-line" data-qdline></div>
+          <label class="check"><input type="checkbox" name="daQuyDoi"${p?.daQuyDoi ? ' checked' : ''}> Giờ này đã được quy đổi sẵn về giờ hiện nay</label></div>
         <div class="field__error" data-gio-e>✕ Hãy chọn giờ sinh, hoặc chọn “Không rõ”.</div></div>` : ''}
       <div class="field"><label class="check"><input type="checkbox" name="save"${p || !profiles.length || true ? ' checked' : ''}> Lưu vào hồ sơ</label>
         <label class="check"><input type="checkbox" name="def"${!profiles.length || (p && store.defaultProfile()?.id === p.id) ? ' checked' : ''}> Đặt làm mặc định</label></div>
@@ -236,17 +255,19 @@ export function pform(host, opts) {
     const leap = loai === 'am' && f.leap.checked && !$('[data-leap]', f).hidden;
     return { loai, d, m, y, leap };
   }
+  const mienOf = f => f.noiSinh?.value || null;
   function checkDate(f) {
     const { loai, d, m, y, leap } = readDate(f);
+    const mien = mienOf(f), tzA = tzNamAm(y, mien);
     if (loai === 'duong') {
       if (d > daysInMonth(m, y)) return { err: `Tháng ${m}/${y} chỉ có ${daysInMonth(m, y)} ngày.` };
       return { solar: [d, m, y] };
     }
-    const r1 = lunarToSolar(1, m, y, leap);
+    const r1 = lunarToSolar(1, m, y, leap, tzA);
     if (!r1) return { err: `Năm ${y} không có tháng ${m} nhuận.` };
-    const len = solarToLunar(...r1).monthLen;
+    const len = solarToLunar(...r1, tzA).monthLen;
     if (d > len) return { err: `Tháng ${m}${leap ? ' nhuận' : ''} âm năm ${y} chỉ có ${len} ngày.` };
-    return { solar: lunarToSolar(d, m, y, leap) };
+    return { solar: amSangDuong(d, m, y, leap, mien) };
   }
   function update(f) {
     const { loai, m, y } = readDate(f);
@@ -254,7 +275,7 @@ export function pform(host, opts) {
     const dSel = f.d; const maxD = loai === 'am' ? 30 : 31;
     if (dSel.options.length !== maxD) { const cur = Math.min(+dSel.value, maxD); dSel.innerHTML = rangeOptions(1, maxD, cur); }
     const lp = $('[data-leap]', f);
-    lp.hidden = !(loai === 'am' && leapMonthOf(y) === m);
+    lp.hidden = !(loai === 'am' && leapMonthOf(y, tzNamAm(y, mienOf(f))) === m);
     const r = checkDate(f);
     const fd = $('[data-f=date]', f);
     const line = $('.convert-line', fd);
@@ -265,14 +286,29 @@ export function pform(host, opts) {
       const future = new Date(sy, sm - 1, sd) > now;
       fd.classList.toggle('is-invalid', future); dSel.toggleAttribute('aria-invalid', future);
       $('.field__error', fd).textContent = future ? '✕ Ngày sinh không được sau hôm nay.' : '';
-      const lu = solarToLunar(sd, sm, sy);
+      const lu = duongSangAm(sd, sm, sy, mienOf(f));
       line.textContent = loai === 'duong'
         ? `≈ Âm lịch: ${lunarText(lu)}/${canChiName(yearCan(lu.year), yearChi(lu.year))}`
         : `≈ Dương lịch: ${fmtDate(sd, sm, sy)}`;
     }
+    const nsF = $('[data-f=noisinh]', f);
+    const solar = r.err ? null : r.solar;
+    nsF.hidden = !(solar && canNoiSinh(...solar));
+    if (nsF.hidden) nsF.classList.remove('is-invalid');
     if (o.need.gio) {
       const gk = f.gk.value;
       $$('[data-g]', f).forEach(x => { x.hidden = x.dataset.g !== gk; });
+      const qd = $('[data-quydoi]', f);
+      let gioTam = null;
+      if (gk === 'phut' && f.time.value) { const [h, mi] = f.time.value.split(':').map(Number); gioTam = { h, mi }; }
+      if (gk === 'canh') { const c = f.querySelector(`input[name="${id}-chi"]:checked`); if (c) gioTam = { h: +c.value * 2, mi: 0 }; }
+      const lechNgay = !!solar && gk !== 'khong' && doLech(...solar, gioTam ? gioTam.h : 12, gioTam ? gioTam.mi : 0, mienOf(f)) !== 7;
+      qd.hidden = !lechNgay;
+      if (lechNgay) {
+        const s = gioTam && sinhChuan({ d: solar[0], m: solar[1], y: solar[2], ...gioTam, noiSinh: mienOf(f), gioKieu: gk });
+        $('[data-qdline]', f).textContent = f.daQuyDoi.checked ? 'Sẽ dùng nguyên giờ đã nhập, không quy đổi.'
+          : s?.ghiChu ? (gk === 'canh' ? `→ ${s.ghiChu}` : `→ Giờ ${CHI[hourToChi(s.h)]} sau quy đổi. ${s.ghiChu}`) : 'Giờ đồng hồ thời điểm này khác giờ hiện nay — sẽ tự quy đổi.';
+      }
       if (gk === 'phut' && f.time.value) {
         const h = +f.time.value.split(':')[0];
         $('[data-timechi]', f).textContent = `→ giờ ${CHI[hourToChi(h)]} (${GIO_KHOANG[hourToChi(h)]})`;
@@ -290,6 +326,10 @@ export function pform(host, opts) {
     }
     const fd = $('[data-f=date]', f);
     if (fd.classList.contains('is-invalid') && !bad) bad = f.d;
+    const nsF = $('[data-f=noisinh]', f);
+    const nsMiss = !nsF.hidden && !f.noiSinh.value;
+    nsF.classList.toggle('is-invalid', nsMiss);
+    if (nsMiss && !bad) bad = f.noiSinh[0];
     let gio = null, gioKieu = 'khong';
     if (o.need.gio) {
       gioKieu = f.gk.value;
@@ -305,6 +345,8 @@ export function pform(host, opts) {
     const p = store.makePerson({
       id: editing?.id, ten: f.ten ? f.ten.value : (editing?.ten || ''), nam: f.nam ? f.nam.value === '1' : (editing?.nam ?? true),
       loai, d, m, y, leap, gio, gioKieu,
+      noiSinh: $('[data-f=noisinh]', f).hidden ? null : (f.noiSinh.value || null),
+      daQuyDoi: o.need.gio ? !!(f.daQuyDoi.checked && !$('[data-quydoi]', f).hidden) : !!editing?.daQuyDoi,
     });
     if (!p) return;
     if (f.save.checked) { store.saveProfile(p, f.def.checked); sel = p.id; temp = null; toast('Đã lưu vào hồ sơ'); }

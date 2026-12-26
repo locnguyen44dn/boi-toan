@@ -231,6 +231,7 @@ details[open] > summary::before { transform: rotate(90deg); }
 .list-nen, .list-ky { margin: var(--s-2) 0 0; padding: 0; list-style: none; text-align: left; }
 .list-nen li::before { content: '✓ '; color: var(--tot); font-weight: 700; }
 .list-ky li::before { content: '✕ '; color: var(--xau); font-weight: 700; }
+.note--info { border-left-color: var(--gold) !important; font-size: var(--fs-14) !important; }
 .note { border-left: 3px solid var(--tb); background: var(--surface-2); padding: var(--s-3); border-radius: 0 var(--r-sm) var(--r-sm) 0; margin: var(--s-3) 0; font-size: var(--fs-16); }
 .disclaimer { text-align: center; color: var(--text-3); font-size: var(--fs-14); margin: var(--s-5) 0 0; }
 .upcoming li { margin: 0; }

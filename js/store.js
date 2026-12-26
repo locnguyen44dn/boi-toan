@@ -1,5 +1,5 @@
 // Lưu hồ sơ trên máy (localStorage), có dự phòng bộ nhớ tạm.
-import { solarToLunar, lunarToSolar } from './engine/lunar.js';
+import { duongSangAm, amSangDuong } from './engine/muigio.js';
 
 const KEY = 'hc.profiles', KEY_DEF = 'hc.default';
 let mem = {}; let canStore = true;
@@ -20,7 +20,19 @@ export function listProfiles() {
     const ok = p && p.id && Number.isInteger(p.d) && Number.isInteger(p.m) && Number.isInteger(p.y);
     if (!ok) loadErrors++;
     return ok;
-  });
+  }).map(chuanHoaLich);
+}
+// Tính lại âm/dương theo lịch đúng thời kỳ (hồ sơ lưu từ bản cũ tính âm lịch theo múi giờ 7 cho mọi năm)
+function chuanHoaLich(p) {
+  try {
+    if (p.loai === 'am' && p.lunar) {
+      const r = amSangDuong(p.lunar.day, p.lunar.month, p.lunar.year, !!p.lunar.leap, p.noiSinh);
+      if (r) [p.d, p.m, p.y] = r;
+    }
+    const lu = duongSangAm(p.d, p.m, p.y, p.noiSinh);
+    p.lunar = { day: lu.day, month: lu.month, year: lu.year, leap: lu.leap };
+  } catch (e) { /* giữ nguyên */ }
+  return p;
 }
 const saveAll = arr => set(KEY, JSON.stringify(arr));
 export function getProfile(id) { return listProfiles().find(p => p.id === id) || null; }
@@ -67,15 +79,16 @@ export function clearAll() { del(KEY); del(KEY_DEF); }
 export function makePerson(src) {
   let d = src.d, m = src.m, y = src.y, lunar;
   if (src.loai === 'am') {
-    const r = lunarToSolar(src.d, src.m, src.y, !!src.leap);
+    const r = amSangDuong(src.d, src.m, src.y, !!src.leap, src.noiSinh);
     if (!r) return null;
     [d, m, y] = r;
   }
-  lunar = solarToLunar(d, m, y);
+  lunar = duongSangAm(d, m, y, src.noiSinh);
   return {
     id: src.id, ten: (src.ten || '').trim(), nam: !!src.nam, loai: src.loai || 'duong',
     d, m, y, lunar: { day: lunar.day, month: lunar.month, year: lunar.year, leap: lunar.leap },
     h: src.gio ? src.gio.h : null, mi: src.gio ? src.gio.mi : 0,
     gioKieu: src.gioKieu || (src.gio ? 'canh' : 'khong'),
+    noiSinh: src.noiSinh || null, daQuyDoi: !!src.daQuyDoi,
   };
 }

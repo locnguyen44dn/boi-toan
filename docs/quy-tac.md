@@ -135,6 +135,7 @@ Kiểm chéo: 2461400 − 2451545 = 9855; 9855 % 60 = 15; Mậu Ngọ (54) + 15 
 - Bát tự: **Lập Xuân (315°) đổi năm**; mỗi **Tiết** đổi tháng. Công thức: `chi_tháng = (2 + ⌊((λ − 315 + 360) % 360)/30⌋) % 12`, `can_tháng` theo ngũ hổ độn từ can **năm Lập Xuân**.
 - Độ chính xác: công thức Meeus độ chính xác thấp (đã dùng) sai ±10–15 phút. ⚠️ Người sinh trong ±1 giờ quanh thời điểm giao tiết → UI cảnh báo "sát giờ giao tiết". Khuyên coder dùng bảng thời điểm tiết khí tính sẵn (1900–2100) bằng VSOP87 rút gọn, hoặc Meeus ch.25 + nutation (sai < 1 phút).
 - ✅ **v1.3.0:** đã thay bằng VSOP87 rút gọn + chương động + quang sai + ΔT Espenak–Meeus (`js/engine/sun.js`). Đối chiếu 292 mốc USNO/HKO 1901–2099: sai trung bình 0,3′, tối đa 0,7′ (1901–2028), 1,7′ (2040–2099, do ΔT tương lai). Test S01–S03.
+- ✅ **v1.4.0 — giờ sinh lịch sử:** quy đổi giờ đồng hồ → UTC+7 theo IANA tzdata (Phù Liễn +7:06:30 đến 5/1911; +8 từ 31/12/1942 23h; +9 từ 14/3/1945 23h; +7 từ 2/9/1945; +8 từ 1/4/1947; miền Bắc +7 từ 10/1954; miền Nam +7 từ 1/7/1955, +8 từ 31/12/1959 23h, +7 từ 13/6/1975). Âm lịch ngày sinh: múi +8 trước 1/1/1968 (miền Nam đến 12/6/1975), QĐ 121-CP. Hỏi nơi sinh khi 1/10/1954–12/6/1975. Chuyên gia thẩm định: (a)(b)(c) đạt; sửa lỗi "ngày 0" của `solarToLunar` (sóc sát nửa đêm). Test M01–M09.
 - Lịch ngày: **tiết khí của ngày D** = tiết có thời điểm bắt đầu ≤ 24:00 ngày D (giờ VN), tức ngày giao tiết thuộc tiết mới.
 
 | λ (°) | Tên | Loại | Ngày (≈) | Tháng chi (Bát tự) | Thời điểm 2026 (giờ VN, ±15′) | Ý nghĩa ngắn |

@@ -1,4 +1,5 @@
-import { $, $$, esc, tag, disclaimer, details, pform, openSheet, setSheet, focusResult, lunarText, gioText } from '../ui.js';
+import { $, $$, esc, tag, disclaimer, details, pform, openSheet, setSheet, focusResult, lunarText, gioText, ghiChuGio } from '../ui.js';
+import { sinhChuan } from '../engine/muigio.js';
 import * as store from '../store.js';
 import { CHI, solarToLunar, jdFromDate, jdToDate, hourToChi } from '../engine/lunar.js';
 import { lapLaSoTuDuong, MH_TEN } from '../engine/tuvi.js';
@@ -27,7 +28,8 @@ export function render(main) {
       return;
     }
     // sinh từ 23h: tính sang ngày âm hôm sau
-    const ls = lapLaSoTuDuong({ d: p.d, m: p.m, y: p.y, h: p.h, mi: p.mi, nam: p.nam, ten: p.ten });
+    const s = sinhChuan(p);
+    const ls = lapLaSoTuDuong({ d: s.d, m: s.m, y: s.y, h: s.h, mi: s.mi, nam: p.nam, ten: p.ten, tz: s.tzAm });
     const lu = { day: ls.lunarDay, month: ls.lunarMonth, leap: ls.lunarLeap };
     const cells = ls.cung.map(c => {
       const [r, col] = POS[c.chi];
@@ -50,7 +52,7 @@ export function render(main) {
     const qhCuc = quanHe(['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'].indexOf(ls.cucHanh), ls.banMenh.hanh);
     const cucMenh = { sinh: ['tot', 'Cục sinh Mệnh — được hỗ trợ, thuận lợi'], duocSinh: ['tb', 'Mệnh sinh Cục — phải tự nỗ lực nhiều'], binh: ['tot', 'Cục và Mệnh đồng hành — hài hoà'], khac: ['xau', 'Cục khắc Mệnh — nhiều thử thách để rèn luyện'], biKhac: ['tb', 'Mệnh khắc Cục — vất vả nhưng làm chủ được'] }[qhCuc];
     const byName = ['Mệnh', 'Phụ Mẫu', 'Phúc Đức', 'Điền Trạch', 'Quan Lộc', 'Nô Bộc', 'Thiên Di', 'Tật Ách', 'Tài Bạch', 'Tử Tức', 'Phu Thê', 'Huynh Đệ'].map(n => ls.cung.find(c => c.ten === n));
-    res.innerHTML = `<div class="row row--between" style="margin:8px 0 12px">
+    res.innerHTML = `${ghiChuGio(s, { am: true })}<div class="row row--between" style="margin:8px 0 12px">
         <h2 style="font-size:var(--fs-20)">Lá số của ${esc(p.ten || 'bạn')}</h2>
         <div class="seg" role="radiogroup" aria-label="Kiểu hiển thị">
           <label class="seg__opt"><input type="radio" name="tvv" value="luoi"${view === 'luoi' ? ' checked' : ''}><span>Lưới</span></label>

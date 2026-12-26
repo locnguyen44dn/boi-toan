@@ -106,6 +106,41 @@ eq('V03', [L.CHI[v3.menh], v3.cung[v3.menh].canChi, L.CHI[v3.than], v3.cuc, ...[
   eq('S02 dayInfo giờ giao tiết 2026', [[4, 2], [20, 3], [5, 5], [22, 12]].map(([d, m]) => dayInfo(d, m, 2026).gioGiaoTiet), ['03:02', '21:46', '18:49', '03:50']);
   eq('S03 ngày thường không có giờ giao tiết', dayInfo(25, 12, 2026).gioGiaoTiet, null);
 }
+// M — quy đổi giờ lịch sử (IANA tzdata) & âm lịch theo thời kỳ (QĐ 121-CP)
+{
+  const M = await import('../js/engine/muigio.js');
+  const am = (d, m, y, mien) => { const l = M.duongSangAm(d, m, y, mien); return `${l.day}/${l.month}`; };
+  eq('M01 Tết Mậu Thân 1968: Bắc 29/1, Nam 30/1', [am(29, 1, 1968, 'bac'), am(29, 1, 1968, 'nam'), am(30, 1, 1968, 'nam')], ['1/1', '30/12', '1/1']);
+  eq('M01 ngày âm → dương theo miền', [M.amSangDuong(1, 1, 1968, false, 'bac'), M.amSangDuong(1, 1, 1968, false, 'nam')].map(String), ['29,1,1968', '30,1,1968']);
+  eq('M02 độ lệch đồng hồ theo thời kỳ', [
+    M.doLech(1, 6, 1908), M.doLech(1, 6, 1930), M.doLech(1, 6, 1944), M.doLech(1, 6, 1945), M.doLech(1, 6, 1946), M.doLech(1, 6, 1950),
+    M.doLech(1, 6, 1957, 12, 0, 'bac'), M.doLech(1, 6, 1957, 12, 0, 'nam'), M.doLech(31, 12, 1959, 22, 59, 'nam'), M.doLech(1, 1, 1960, 0, 30, 'nam'),
+    M.doLech(1, 6, 1965, 12, 0, 'bac'), M.doLech(1, 6, 1965, 12, 0, 'nam'), M.doLech(12, 6, 1975, 12, 0, 'nam'), M.doLech(13, 6, 1975, 12, 0, 'nam'), M.doLech(1, 6, 1990)],
+    [7 + 6.5 / 60, 7, 8, 9, 7, 8, 7, 7, 7, 8, 7, 8, 8, 7, 7]);
+  const s1 = M.sinhChuan({ d: 1, m: 6, y: 1945, h: 0, mi: 30 });
+  eq('M03 quy đổi qua nửa đêm (UTC+9 → +7)', [s1.d, s1.m, s1.y, s1.h, s1.mi, s1.lech], [31, 5, 1945, 22, 30, 120]);
+  const s2 = M.sinhChuan({ d: 15, m: 3, y: 1965, h: 9, mi: 30, noiSinh: 'nam' }), s3 = M.sinhChuan({ d: 15, m: 3, y: 1965, h: 9, mi: 30, noiSinh: 'nam', daQuyDoi: true });
+  eq('M04 miền Nam 1965 trừ 1 giờ; đã quy đổi thì giữ nguyên', [s2.h, s2.mi, s3.h, s3.lech, M.sinhChuan({ d: 15, m: 3, y: 1965, h: 9, mi: 30 }).thieuNoiSinh], [8, 30, 9, 0, true]);
+  eq('M05 cần nơi sinh chỉ 1/10/1954–12/6/1975', [M.canNoiSinh(30, 9, 1954), M.canNoiSinh(1, 10, 1954), M.canNoiSinh(12, 6, 1975), M.canNoiSinh(13, 6, 1975)], [false, true, true, false]);
+  const tvB = lapLaSoTuDuong({ d: 30, m: 1, y: 1968, h: 10, nam: true, tz: 7 }), tvN = lapLaSoTuDuong({ d: 30, m: 1, y: 1968, h: 10, nam: true, tz: 8 });
+  eq('M06 lá số theo lịch âm từng miền', [tvB.lunarDay, tvN.lunarDay], [2, 1]);
+  // M07 đối chiếu bảng múi giờ với dữ liệu IANA trong ICU của Node (Asia/Ho_Chi_Minh), 1912–1989
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Ho_Chi_Minh', timeZoneName: 'longOffset' });
+  let sai = 0;
+  for (let jd = L.jdFromDate(1, 1, 1912); jd < L.jdFromDate(1, 1, 1990); jd += 7) {
+    const [d, m, y] = L.jdToDate(jd), off = M.doLech(d, m, y, 12, 0, 'nam');
+    const z = fmt.formatToParts(new Date(Date.UTC(y, m - 1, d, 12) - off * 3600e3)).find(x => x.type === 'timeZoneName').value;
+    if (+z.slice(3, 6) !== off) sai++;
+  }
+  const lu = (d, m, y, tz) => { const l = L.solarToLunar(d, m, y, tz); return `${l.day}/${l.month}${l.leap ? 'N' : ''}`; };
+  eq('M08 sóc sát nửa đêm không ra "ngày 0"', [lu(22, 3, 1947, 8), lu(23, 3, 1947, 8), lu(19, 4, 1939, 8), lu(7, 5, 2054, 7), lu(9, 4, 2062, 7), L.solarToLunar(22, 3, 1947, 8).monthLen], ['30/2', '1/2N', '30/2', '30/3', '30/2', 30]);
+  eq('M09 âm lịch 1900–2100 (múi 7 & 8): ngày 1–30, đổi qua lại khớp', (() => { for (const tz of [7, 8]) for (let jd = L.jdFromDate(1, 1, 1900); jd < L.jdFromDate(1, 1, 2101); jd += 1) {
+    const [d, m, y] = L.jdToDate(jd), l = L.solarToLunar(d, m, y, tz);
+    if (l.day < 1 || l.day > 30) return `${d}/${m}/${y} tz${tz}`;
+    if (l.day === 1 || l.day >= 29) { const r = L.lunarToSolar(l.day, l.month, l.year, l.leap, tz); if (!r || r.join() !== [d, m, y].join()) return `rt ${d}/${m}/${y} tz${tz}`; } }
+    return 'ok'; })(), 'ok');
+  eq('M07 khớp IANA/ICU Asia/Ho_Chi_Minh 1912–1989', sai, 0);
+}
 // V06 Tuần/Triệt (quy-tac §9.2, ca 19)
 const tt = ls => [ls.tuan, ls.triet].map(x => x.map(z => L.CHI[z]).join('-'));
 eq('V06 Tuần/Triệt Giáp Tý', tt(v1), ['Tuất-Hợi', 'Thân-Dậu']);

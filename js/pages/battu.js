@@ -1,4 +1,5 @@
-import { $, esc, tag, disclaimer, details, pform, focusResult, hanhByName } from '../ui.js';
+import { $, esc, tag, disclaimer, details, pform, focusResult, hanhByName, ghiChuGio } from '../ui.js';
+import { sinhChuan } from '../engine/muigio.js';
 import { lapBatTu, THAP_THAN_NGHIA } from '../engine/battu.js';
 import { NHAT_CHU, HANH_GOI_Y } from '../data/battu.js';
 
@@ -13,7 +14,8 @@ export function render(main) {
   function show(p) {
     const res = $('#res', main);
     if (!p) { res.innerHTML = ''; return; }
-    const b = lapBatTu({ d: p.d, m: p.m, y: p.y, h: p.h, mi: p.mi, nam: p.nam });
+    const s = sinhChuan(p);
+    const b = lapBatTu({ d: s.d, m: s.m, y: s.y, h: s.h, mi: s.mi, nam: p.nam });
     const labels = ['Năm', 'Tháng', 'Ngày', 'Giờ'];
     const cols = labels.map((l, i) => {
       const t = b.pillars[i];
@@ -36,7 +38,7 @@ export function render(main) {
       <h2 class="card__title" style="font-size:var(--fs-20)">Nhật chủ ${b.nhatChu.ten} ${b.nhatChu.hanhTen} · ${b.mucTen}</h2>
       <p class="result__summary">${tag(b.muc === 'trungHoa' ? 'tot' : 'tb', b.mucTen)}
         Hỷ dụng: ${b.hyDung.map(h => hanhByName(h)).join(' ')} · Kỵ: ${b.kyThan.map(h => hanhByName(h)).join(' ')}</p>
-      ${b.satTiet ? `<div class="note">Bạn sinh sát giờ giao tiết khí (khoảng ${String(b.satTiet.luc.h).padStart(2, '0')}:${String(b.satTiet.luc.mi).padStart(2, '0')} ngày ${b.satTiet.luc.d}/${b.satTiet.luc.m}, giờ VN, chính xác đến khoảng 1 phút). Nếu giờ sinh ghi nhận chưa thật chắc chắn, trụ tháng (và trụ năm nếu là Lập xuân) có thể khác — nên đối chiếu thêm.</div>` : ''}
+      ${ghiChuGio(s)}${b.satTiet ? `<div class="note">Bạn sinh sát giờ giao tiết khí (khoảng ${String(b.satTiet.luc.h).padStart(2, '0')}:${String(b.satTiet.luc.mi).padStart(2, '0')} ngày ${b.satTiet.luc.d}/${b.satTiet.luc.m}, giờ chuẩn UTC+7, chính xác đến khoảng 1 phút). Nếu giờ sinh ghi nhận chưa thật chắc chắn, trụ tháng (và trụ năm nếu là Lập xuân) có thể khác — nên đối chiếu thêm.</div>` : ''}
       <div class="tru-grid" style="margin-top:12px">${cols}</div>
       <p class="muted small" style="margin-top:8px">Tàng can kèm viết tắt thập thần (vd TQ = Thương Quan). Năm Bát tự tính từ Lập xuân (${b.namBatTu}).${b.gioRo ? '' : ' Chưa có giờ sinh — luận theo 3 trụ.'}</p>
       <section class="card" style="margin-top:16px"><h3 class="card__title">Ngũ hành trong lá số</h3>${bars}

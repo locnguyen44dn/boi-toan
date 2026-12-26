@@ -135,10 +135,10 @@ export function lapLaSo({ lunarDay, lunarMonth, lunarYear, hourChi, nam, ten = '
 }
 
 // Lập lá số từ ngày giờ dương lịch (giờ VN). Sinh từ 23h → tính sang ngày âm hôm sau, giờ Tý.
-export function lapLaSoTuDuong({ d, m, y, h, mi = 0, nam, ten = '' }) {
+export function lapLaSoTuDuong({ d, m, y, h, mi = 0, nam, ten = '', tz = 7 }) {
   let [dd, mm, yy] = [d, m, y];
   if (h >= 23) [dd, mm, yy] = jdToDate(jdFromDate(d, m, y) + 1);
-  const lu = solarToLunar(dd, mm, yy);
+  const lu = solarToLunar(dd, mm, yy, tz);
   return { ...lapLaSo({ lunarDay: lu.day, lunarMonth: lu.month, lunarYear: lu.year, hourChi: hourToChi(h), nam, ten }), lunarLeap: lu.leap };
 }
 
