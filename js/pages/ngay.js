@@ -1,6 +1,6 @@
 import { esc, tag, tagPlain, disclaimer, details, isoDate, meter } from '../ui.js';
 import * as store from '../store.js';
-import { dayInfo, addDays, heroCard, THU_DAY, tuoiHop, hopChi, splitViec } from './common.js';
+import { dayInfo, addDays, heroCard, THU_DAY, tuoiHop, hopChi, splitViec, lichCuHtml, bindLichMien } from './common.js';
 import { CHI, hourToChi, lunarToSolar } from '../engine/lunar.js';
 import { napAm } from '../engine/nguhanh.js';
 import { TRUC_NGHIA, TU_NGHIA, THAN_NGHIA } from '../data/lich.js';
@@ -32,10 +32,11 @@ export function render(main, r) {
       ${isToday ? tagPlain('Hôm nay') : `<a class="btn btn--ghost" href="#/">Hôm nay</a>`}
       <a class="btn btn--ghost" href="#/ngay/${isoDate(...next)}" aria-label="Ngày sau">${next[0]}/${next[1]} ›</a>
     </div>
+    ${lichCuHtml(info.lichMien ? 'haimien' : info.tz === 8 ? 'cu' : null)}
     ${heroCard(info)}
     <section class="card"><h2 class="card__title">Ngày ${esc(info.than.ten)} ${info.than.hoangDao ? 'hoàng đạo' : 'hắc đạo'}</h2>
       <p>${esc(THAN_NGHIA[info.than.ten] || '')}</p>
-      <dl class="kv"><dt>Tiết khí</dt><dd>${esc(info.tietKhi)}${info.giaoTiet ? ` (bắt đầu lúc ${info.gioGiaoTiet} hôm nay)` : ''}</dd>
+      <dl class="kv"><dt>Tiết khí</dt><dd>${esc(info.tietKhi)}${info.giaoTiet ? ` (bắt đầu lúc ${info.gioGiaoTiet}${info.tz === 8 ? ' giờ múi +8' : ''} hôm nay)` : ''}</dd>
       <dt>Ngũ hành ngày</dt><dd>${esc(info.canChiNgay)} – ${esc(napAm(info.can, info.chi).ten)}</dd></dl></section>
     <section class="card"><div class="card__head"><h2 class="card__title">Trực & Sao</h2></div><p class="muted small">Trực tính theo tháng tiết khí; can chi tháng theo tháng âm.</p>
       <div class="tags">${tag(info.truc.loai > 0 ? 'tot' : info.truc.loai < 0 ? 'xau' : 'tb', 'Trực ' + info.truc.ten)} ${tag(info.tu.tot ? 'tot' : 'xau', 'Sao ' + info.tu.ten)}</div>
@@ -53,6 +54,7 @@ export function render(main, r) {
       <p>Xung: <b>${info.xung.map(esc).join(', ')}</b> (và các tuổi ${CHI[(info.chi + 6) % 12]} nói chung)</p>
       <p>Hợp: <b>${hopChi(info.chi).join(', ')}</b></p>${tuoi}</section>
     ${disclaimer()}</div>`;
+  bindLichMien(main, () => render(main, r));
   return `${THU_DAY[new Date(y, mo - 1, d).getDay()]}, ${d}/${mo}/${y}`;
 }
 const todayArr = () => { const n = new Date(); return [n.getDate(), n.getMonth() + 1, n.getFullYear()]; };

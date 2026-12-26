@@ -4,10 +4,20 @@ import {
   monthCan, monthChi, hourCan, canChiName, tietKhiOfDay, tietKhiStarts, weekday, GIO_KHOANG, tietMonthChiAt, TZ,
   findSunLongitude, jdUTToLocal,
 } from './lunar.js';
+import { tzAm, canNoiSinh } from './muigio.js';
+
+// Lịch năm cũ: âm lịch (và ngày giao tiết, trực) tính theo múi giờ thời đó — +8 trước 1968,
+// miền Nam đến 12/6/1975 (QĐ 121-CP). Giai đoạn 1968–1975 chọn lịch miền Bắc/Nam.
+let LICH_MIEN = 'bac';
+export const setLichMien = m => { LICH_MIEN = m === 'nam' ? 'nam' : 'bac'; };
+export const getLichMien = () => LICH_MIEN;
+export const tzLich = (d, m, y) => tzAm(d, m, y, LICH_MIEN);
+// Ngày thuộc giai đoạn lịch hai miền khác nhau (1968 – 12/6/1975)
+export const lichHaiMien = (d, m, y) => canNoiSinh(d, m, y) && y >= 1968;
 
 // Giờ (VN) bắt đầu tiết khí tk trong ngày jd → 'hh:mm'
-function gioGiao(tk, jd) {
-  const t = jdUTToLocal(findSunLongitude(tk * 15, jd - 0.5 - TZ / 24 - 1));
+function gioGiao(tk, jd, tz = TZ) {
+  const t = jdUTToLocal(findSunLongitude(tk * 15, jd - 0.5 - tz / 24 - 1), tz);
   return `${String(t.h).padStart(2, '0')}:${String(t.mi).padStart(2, '0')}`;
 }
 
@@ -43,7 +53,7 @@ export const TRUC = [
   { ten: 'Bế', loai: -1, nen: 'đắp đê, lấp hố, xây tường, an táng', ky: 'khai trương, chữa mắt, xuất hành, cưới hỏi' },
 ];
 // Trực: Kiến trùng chi tháng TIẾT KHÍ (Lập xuân → Dần...). Xét lúc cuối ngày nên ngày giao tiết lặp lại trực hôm trước.
-export const trucNgay = (jd, chiNgay) => (chiNgay - tietMonthChiAt(jd + 0.5 - TZ / 24) + 12) % 12;
+export const trucNgay = (jd, chiNgay, tz = TZ) => (chiNgay - tietMonthChiAt(jd + 0.5 - tz / 24) + 12) % 12;
 
 // 28 tú: [tên, tốt?, con vật, ngũ hành-thất diệu]
 export const TU28 = [
@@ -135,19 +145,20 @@ export const MUC_TEN = { tot: 'Tốt', tb: 'Trung bình', xau: 'Xấu' };
 // Thông tin đầy đủ của 1 ngày dương lịch
 export function dayInfo(d, m, y) {
   const jd = jdFromDate(d, m, y);
-  const lu = solarToLunar(d, m, y);
+  const tz = tzLich(d, m, y);
+  const lu = solarToLunar(d, m, y, tz);
   const c = dayCan(jd), z = dayChi(jd);
   const mc = monthCan(lu.month, lu.year), mz = monthChi(lu.month);
   const yc = yearCan(lu.year), yz = yearChi(lu.year);
   const than = thanNgay(lu.month, z);
-  const truc = trucNgay(jd, z);
+  const truc = trucNgay(jd, z, tz);
   const tu = tuNgay(jd);
   const ky = ngayKy(lu, z);
   const gio = CHI.map((ten, h) => {
     const t = thanGio(z, h);
     return { chi: h, ten, canChi: canChiName(hourCan(c, h), h), khoang: GIO_KHOANG[h], than: THAN[t][0], tot: THAN[t][1] };
   });
-  const tk = tietKhiOfDay(jd);
+  const tk = tietKhiOfDay(jd, tz);
   // điểm: 0..10
   let diem = 5;
   diem += THAN[than][1] ? 2 : -2;
@@ -165,7 +176,8 @@ export function dayInfo(d, m, y) {
     than: { ten: THAN[than][0], hoangDao: THAN[than][1] },
     truc: TRUC[truc], tu: { ten: TU28[tu][0], tot: TU28[tu][1], vat: TU28[tu][2], hanh: TU28[tu][3] },
     ky, gio, gioTot: gio.filter(g => g.tot),
-    tietKhi: TIET_KHI[tk], giaoTiet: tietKhiStarts(jd), gioGiaoTiet: tietKhiStarts(jd) ? gioGiao(tk, jd) : null,
+    tietKhi: TIET_KHI[tk], giaoTiet: tietKhiStarts(jd, tz), gioGiaoTiet: tietKhiStarts(jd, tz) ? gioGiao(tk, jd, tz) : null,
+    tz, lichMien: lichHaiMien(d, m, y) ? LICH_MIEN : null,
     xung: tuoiXung(c, z), le: leTet(d, m, lu), diem, muc,
   };
 }

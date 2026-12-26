@@ -139,6 +139,20 @@ eq('V03', [L.CHI[v3.menh], v3.cung[v3.menh].canChi, L.CHI[v3.than], v3.cuc, ...[
     if (l.day < 1 || l.day > 30) return `${d}/${m}/${y} tz${tz}`;
     if (l.day === 1 || l.day >= 29) { const r = L.lunarToSolar(l.day, l.month, l.year, l.leap, tz); if (!r || r.join() !== [d, m, y].join()) return `rt ${d}/${m}/${y} tz${tz}`; } }
     return 'ok'; })(), 'ok');
+  {
+    const C = await import('../js/engine/calendar.js');
+    const di = (d, m, y) => { const i = C.dayInfo(d, m, y); return `${i.lunar.day}/${i.lunar.month}|${i.le.join(',')}|tz${i.tz}|${i.lichMien}`; };
+    C.setLichMien('bac');
+    const bac = [di(29, 1, 1968), di(30, 1, 1968), di(29, 1, 1903), di(1, 1, 1990)];
+    C.setLichMien('nam');
+    const nam = [di(29, 1, 1968), di(30, 1, 1968), di(1, 6, 1975), di(13, 6, 1975)];
+    C.setLichMien('bac');
+    eq('M10 lịch năm cũ: Bắc', bac, ['1/1|Tết Nguyên Đán|tz7|bac', '2/1|Mùng 2 Tết|tz7|bac', '1/1|Tết Nguyên Đán|tz8|null', `${L.solarToLunar(1, 1, 1990).day}/${L.solarToLunar(1, 1, 1990).month}|Tết Dương lịch|tz7|null`]);
+    eq('M10 lịch năm cũ: Nam', nam.map(x => x.split('|').slice(0, 1).concat(x.split('|').slice(2)).join('|')), ['30/12|tz8|nam', '1/1|tz8|nam', `${L.solarToLunar(1, 6, 1975, 8).day}/${L.solarToLunar(1, 6, 1975, 8).month}|tz8|nam`, `${L.solarToLunar(13, 6, 1975).day}/${L.solarToLunar(13, 6, 1975).month}|tz7|null`]);
+    // ngày giao tiết theo múi lịch: số ngày giao tiết mỗi năm vẫn đủ 24 cho năm cũ
+    let n = 0; for (let jd = L.jdFromDate(1, 1, 1960); jd < L.jdFromDate(1, 1, 1961); jd++) { const [d, m, y] = L.jdToDate(jd); if (C.dayInfo(d, m, y).giaoTiet) n++; }
+    eq('M11 năm 1960 (múi +8) đủ 24 ngày giao tiết', n, 24);
+  }
   eq('M07 khớp IANA/ICU Asia/Ho_Chi_Minh 1912–1989', sai, 0);
 }
 // V06 Tuần/Triệt (quy-tac §9.2, ca 19)

@@ -1,12 +1,13 @@
 import { $, $$, esc, tag, meter, disclaimer, openSheet, setSheet, isoDate, fmtDate, lunarText } from '../ui.js';
 import * as store from '../store.js';
-import { dayInfo, today, THU_DAY } from './common.js';
+import { dayInfo, today, THU_DAY, lichCuHtml, bindLichMien } from './common.js';
 import { CAN, CHI, jdFromDate, jdToDate, solarToLunar, lunarToSolar, yearCan, yearChi, canChiName, leapMonthOf } from '../engine/lunar.js';
-import { VIEC, timNgayTot, MUC_TEN } from '../engine/calendar.js';
+import { VIEC, timNgayTot, MUC_TEN, getLichMien } from '../engine/calendar.js';
+import { amSangDuong, tzNamAm } from '../engine/muigio.js';
 
 const MONTH_CACHE = new Map();
 function monthInfos(m, y) {
-  const k = `${y}-${m}`;
+  const k = `${y}-${m}-${getLichMien()}`;
   if (!MONTH_CACHE.has(k)) {
     const n = new Date(y, m, 0).getDate();
     MONTH_CACHE.set(k, Array.from({ length: n }, (_, i) => dayInfo(i + 1, m, y)));
@@ -67,7 +68,9 @@ export function render(main, r) {
         ${m !== tm || y !== ty ? '<button class="btn btn--ghost" data-today>Hôm nay</button>' : ''}</div>
       <div class="cal__dow" aria-hidden="true"><span>T2</span><span>T3</span><span>T4</span><span>T5</span><span>T6</span><span>T7</span><span>CN</span></div>
       <div class="cal__grid" role="group" aria-label="Các ngày tháng ${m}/${y}">${cells}</div>
-      <div class="cal__legend"><span><i class="d d--tot"></i>Ngày tốt</span><span><i class="d d--xau"></i>Ngày xấu</span><span><i class="d d--le"></i>Lễ, Tết</span><span><i class="d d--today"></i>Hôm nay</span></div>`;
+      <div class="cal__legend"><span><i class="d d--tot"></i>Ngày tốt</span><span><i class="d d--xau"></i>Ngày xấu</span><span><i class="d d--le"></i>Lễ, Tết</span><span><i class="d d--today"></i>Hôm nay</span></div>
+      ${lichCuHtml(infos.some(i => i.lichMien) ? 'haimien' : infos.some(i => i.tz === 8) ? 'cu' : null)}`;
+    bindLichMien(cal, () => { const sel = $('.cal__day.is-selected', cal)?.dataset.d; draw(); if (sel && wide.matches) pick(+sel, $(`.cal__day[data-d="${sel}"]`, cal)); });
     const hol = infos.flatMap((info, i) => info.le.map(l => `<li><a href="#/ngay/${isoDate(i + 1, m, y)}">◆ ${i + 1}/${m} — ${esc(l)}</a></li>`));
     $('#holidays', main).innerHTML = hol.length ? `<h2 class="section__title">Ngày lễ trong tháng</h2><ul class="link-list" style="padding-left:20px">${hol.join('')}</ul>` : '';
     $$('[data-mv]', cal).forEach(b => b.onclick = () => move(+b.dataset.mv));
@@ -181,20 +184,22 @@ function doiSheet() {
       const calc = () => {
         const dir = $('input[name=dir]:checked', body).value;
         const dd = +$('[name=dd]', body).value, mm = +$('[name=mm]', body).value, yy = +$('[name=yy]', body).value;
-        const lp = $('[data-leap]', body); lp.hidden = !(dir === 'a2d' && leapMonthOf(yy) === mm);
+        const mien = getLichMien(), tzA = tzNamAm(yy, mien);
+        const lp = $('[data-leap]', body); lp.hidden = !(dir === 'a2d' && leapMonthOf(yy, tzA) === mm);
         const leap = !lp.hidden && $('[name=leap]', body).checked;
         let s;
         if (dir === 'd2a') { if (dd > new Date(yy, mm, 0).getDate()) { out(`✕ Tháng ${mm}/${yy} chỉ có ${new Date(yy, mm, 0).getDate()} ngày.`); return; } s = [dd, mm, yy]; }
         else {
-          const r1 = lunarToSolar(1, mm, yy, leap); const len = r1 ? solarToLunar(...r1).monthLen : 0;
+          const r1 = lunarToSolar(1, mm, yy, leap, tzA); const len = r1 ? solarToLunar(...r1, tzA).monthLen : 0;
           if (!r1 || dd > len) { out(`✕ Tháng ${mm}${leap ? ' nhuận' : ''} âm năm ${yy} chỉ có ${len} ngày.`); return; }
-          s = lunarToSolar(dd, mm, yy, leap);
+          s = amSangDuong(dd, mm, yy, leap, mien);
         }
         const info = dayInfo(...s);
         out(`<p class="eyebrow">${dir === 'd2a' ? 'Âm lịch' : 'Dương lịch'}</p>
           <p style="font:700 var(--fs-30)/1.2 var(--font-head);color:var(--gold);margin:4px 0">${dir === 'd2a' ? lunarText(info.lunar) + '/' + info.lunar.year : fmtDate(...s)}</p>
           <p>${THU_DAY[new Date(s[2], s[1] - 1, s[0]).getDay()]} · Ngày ${esc(info.canChiNgay)} · Tháng ${esc(info.canChiThang)} · Năm ${esc(info.canChiNam)}</p>
           <div class="tags">${tag(info.than.hoangDao ? 'tot' : 'xau', info.than.hoangDao ? 'Hoàng đạo' : 'Hắc đạo')}</div>
+          ${info.tz === 8 ? `<p class="small muted">${info.lichMien ? 'Theo lịch miền Nam (múi giờ +8). Đổi miền ở trang Lịch khi xem tháng 1968–1975.' : 'Âm lịch trước 1968 tính theo múi giờ +8, đúng lịch thời đó.'}</p>` : info.lichMien ? '<p class="small muted">Theo lịch miền Bắc (múi giờ +7). Đổi miền ở trang Lịch khi xem tháng 1968–1975.</p>' : ''}
           <a class="btn btn--secondary btn--block" style="margin-top:12px" href="#/ngay/${isoDate(...s)}">Mở ngày này ›</a>`);
       };
       const out = h => { $('#doiOut', body).innerHTML = h; };

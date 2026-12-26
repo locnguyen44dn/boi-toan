@@ -1,8 +1,9 @@
 // Huyền Cơ — khung app: router hash, bottom nav / sidebar, theme, sheet.
 import { $, $$, esc, initSheet, openSheet, closeSheet, sheetIsOpen, toast, initial, hanhColorVar } from './ui.js';
 import * as store from './store.js';
+import { setLichMien } from './engine/calendar.js';
 
-export const VERSION = '1.4.0';
+export const VERSION = '1.5.0';
 export const FEATURES = [
   { href: '#/lich', icon: '📅', label: 'Lịch vạn sự' },
   { href: '#/lich?tim=1', icon: '🔍', label: 'Ngày tốt' },
@@ -105,6 +106,7 @@ async function route() {
 }
 
 function init() {
+  setLichMien(store.pref.get('hc.lichmien'));
   renderNav();
   initSheet();
   setTheme(document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');

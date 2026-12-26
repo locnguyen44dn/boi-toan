@@ -1,7 +1,8 @@
 // Khối hiển thị dùng chung giữa Trang chủ và Chi tiết ngày.
 import { esc, tag, tagPlain, meter, isoDate, lunarText, fmtDate } from '../ui.js';
 import { CHI, jdFromDate, jdToDate, yearChi, canChiName, yearCan } from '../engine/lunar.js';
-import { dayInfo, isXung, isHai, isTamHop, isLucHop, TAM_HOP } from '../engine/calendar.js';
+import { dayInfo, isXung, isHai, isTamHop, isLucHop, TAM_HOP, setLichMien, getLichMien } from '../engine/calendar.js';
+import * as store from '../store.js';
 
 export const today = () => { const n = new Date(); return [n.getDate(), n.getMonth() + 1, n.getFullYear()]; };
 export const addDays = (d, m, y, k) => jdToDate(jdFromDate(d, m, y) + k);
@@ -26,6 +27,20 @@ export const hopChi = z => {
   const luc = (13 - z) % 12;
   return [...g, luc].map(i => CHI[i]);
 };
+
+// Ghi chú lịch năm cũ. kieu: 'cu' (trước 1968) | 'haimien' (1968 – 6/1975) | null
+export function lichCuHtml(kieu) {
+  if (kieu === 'cu') return `<div class="note note--info lich-cu">📜 Âm lịch trước năm 1968 tính theo múi giờ +8 — đúng lịch Việt Nam dùng thời đó, nên có ngày lệch 1 ngày so với cách tính hiện nay.</div>`;
+  if (kieu !== 'haimien') return '';
+  const m = getLichMien();
+  return `<div class="note note--info lich-cu"><p>📜 Giai đoạn 1968–1975 hai miền dùng âm lịch khác nhau: miền Bắc theo múi giờ +7, miền Nam theo múi giờ +8 (ví dụ Tết Mậu Thân: 29/1 và 30/1/1968).</p>
+    <div class="seg" role="radiogroup" aria-label="Xem âm lịch của miền" style="margin-top:8px">
+      <label class="seg__opt"><input type="radio" name="lichmien" value="bac"${m === 'bac' ? ' checked' : ''}><span>Lịch miền Bắc</span></label>
+      <label class="seg__opt"><input type="radio" name="lichmien" value="nam"${m === 'nam' ? ' checked' : ''}><span>Lịch miền Nam</span></label></div></div>`;
+}
+export function bindLichMien(root, onChange) {
+  root.querySelectorAll('input[name=lichmien]').forEach(x => x.onchange = () => { setLichMien(x.value); store.pref.set('hc.lichmien', x.value); onChange(); });
+}
 
 export const splitViec = s => s.split(/,\s*/).map(x => x[0].toUpperCase() + x.slice(1));
 
